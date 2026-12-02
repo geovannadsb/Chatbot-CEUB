@@ -1,0 +1,33 @@
+tipo,pergunta,documento,deve_conter
+com_resposta,Qual a frequência mínima para não reprovar por falta?,,75%
+com_resposta,Por quantos semestres posso trancar a matrícula?,jubilamento-e-reingresso.pdf,4 \(quatro\) semestres
+com_resposta,O que acontece se eu não renovar a matrícula?,jubilamento-e-reingresso.pdf,status de abandono
+com_resposta,Quando o aluno perde o vínculo com a instituição por jubilamento?,jubilamento-e-reingresso.pdf,dois semestres letivos
+com_resposta,O jubilamento vale para o curso de Medicina?,jubilamento-e-reingresso.pdf,Medicina
+com_resposta,O tempo de trancamento conta no tempo máximo para concluir o curso?,jubilamento-e-reingresso.pdf,contabilizado
+com_resposta,Qual o prazo para entregar o comunicado de atestado médico?,comunicado-atestado-medico.pdf,24 horas
+com_resposta,Para ausências de quantos dias vale o comunicado de atestado médico?,comunicado-atestado-medico.pdf,entre 5 e 7 dias
+com_resposta,Posso aproveitar disciplinas cursadas há mais de 8 anos?,aproveitamento-de-estudos.pdf,últimos 8 anos
+com_resposta,Quantos por cento do conteúdo precisa ser igual para aproveitar uma disciplina?,aproveitamento-de-estudos.pdf,70%
+com_resposta,Qual o limite de disciplinas que posso aproveitar na matriz do curso?,aproveitamento-de-estudos.pdf,50%
+com_resposta,Posso aproveitar o TCC ou o estágio de outro curso?,aproveitamento-de-estudos.pdf,não serão objeto de aproveitamento
+com_resposta,Qual o prazo para pedir revisão de menção ou de frequência?,portaria-08-2017-processos-administrativos.pdf,8 \(oito\) dias
+com_resposta,Os prazos dos processos contam em quais dias da semana?,portaria-08-2017-processos-administrativos.pdf,segunda a sábado
+com_resposta,Por quanto tempo devo guardar os documentos físicos de um processo?,portaria-08-2017-processos-administrativos.pdf,10 \(dez\) dias
+com_resposta,Até quando os recursos devem ser concluídos no semestre seguinte?,portaria-08-2017-processos-administrativos.pdf,15º
+com_resposta,Qual o período máximo de exercícios domiciliares para uma criança de um ano?,regime-exercicios-domiciliares.pdf,90 \(noventa\) dias
+com_resposta,Plágio é considerado infração acadêmica?,regimento-geral-2026.pdf,plágio
+com_resposta,Como é feita a colação de grau?,regimento-geral-2026.pdf,sessão solene
+com_resposta,Quantas horas de aula correspondem a 5 créditos?,regimento-geral-2026.pdf,75 \(setenta e cinco\) horas
+com_resposta,Preciso de comprovante para contar horas de atividades complementares?,atividades-complementares.pdf,comprovante de realização
+com_resposta,Quem entrou por transferência precisa cumprir atividades complementares?,atividades-complementares.pdf,transferência
+sem_resposta,Qual o cardápio do restaurante universitário hoje?,,
+sem_resposta,Quanto custa a mensalidade do curso de Medicina?,,
+sem_resposta,Como vejo minhas notas do semestre?,,
+sem_resposta,Qual a previsão do tempo em Brasília amanhã?,,
+sem_resposta,Quem ganhou a Copa do Mundo de 2022?,,
+sem_resposta,Qual o horário de funcionamento da biblioteca?,,
+sem_resposta,Qual o telefone do coordenador do curso de Direito?,,
+sem_resposta,Quando será o próximo vestibular?,,
+sem_resposta,Como instalo o Python no meu computador?,,
+sem_resposta,Qual é a capital da França?,,
