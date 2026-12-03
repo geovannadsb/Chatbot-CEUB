@@ -11,6 +11,7 @@ Com ~140 trechos isso é instantâneo; o resultado é o mesmo de um índice FAIS
 """
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -23,6 +24,10 @@ RAIZ = Path(__file__).resolve().parent.parent
 MODELO = RAIZ / "models" / "e5-small-onnx" / "onnx"
 TRECHOS = RAIZ / "documentos" / "trechos.jsonl"
 INDICE = RAIZ / "data" / "indices" / "trechos_e5small.npz"
+# Tarefa 02-02: com BUSCA_MODELO=ajustado, usa o modelo ajustado (models/e5-small-ajustado/onnx) e o índice dele.
+if os.environ.get("BUSCA_MODELO") == "ajustado":
+    MODELO = RAIZ / "models" / "e5-small-ajustado" / "onnx"
+    INDICE = RAIZ / "data" / "indices" / "trechos_e5small_ajustado.npz"
 
 # Abaixo deste valor de semelhança (cosseno) a busca diz "não achei nada".
 # Valor escolhido em `documentos/avaliar_busca.py` (motivo em docs/specs/02-01...).

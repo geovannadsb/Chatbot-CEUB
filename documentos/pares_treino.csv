@@ -1,0 +1,98 @@
+pergunta,trecho_id,confere
+Quais documentos preciso levar para pedir aproveitamento de disciplinas?,aproveitamento-de-estudos-001,histórico escolar
+Posso pedir aproveitamento de estudos se já tenho outro curso superior?,aproveitamento-de-estudos-001,portadores de diplomas
+Posso aproveitar matérias de um curso que faço ao mesmo tempo em outra faculdade?,aproveitamento-de-estudos-001,matriculados simultaneamente
+Mudei de curso dentro do CEUB. Onde peço o aproveitamento das matérias?,aproveitamento-de-estudos-001,coordenação do curso para o qual foi transferido
+Fui aluno especial em uma disciplina isolada. Essas horas contam de alguma forma?,aproveitamento-de-estudos-002,aluno especial
+"Para cursos da área da saúde, de quantos anos atrás vale o aproveitamento?",aproveitamento-de-estudos-002,últimos 4 anos
+Posso juntar duas disciplinas que fiz antes para aproveitar uma disciplina daqui?,aproveitamento-de-estudos-003,uma ou mais disciplinas concluídas
+Quanto da carga horária da disciplina daqui a que eu cursei antes precisa ter?,aproveitamento-de-estudos-003,70% \(setenta por cento\) da disciplina
+As matérias que fiz no próprio CEUB entram no limite de aproveitamento?,aproveitamento-de-estudos-003,não há limitação
+Mudei de curso no CEUB. As matérias que já fiz são aproveitadas sozinhas?,aproveitamento-de-estudos-004,automaticamente aproveitado
+Fiz intercâmbio no exterior. O que preciso apresentar para validar as disciplinas?,aproveitamento-de-estudos-004,tradução juramentada
+Até quando posso pedir o aproveitamento de estudos?,aproveitamento-de-estudos-004,prazo previsto no calendário acadêmico
+Onde faço a solicitação para justificar faltas por doença?,comunicado-atestado-medico-001,autoatendimento
+"Se passar de 25% de faltas mas tiver atestado, o que acontece com a minha frequência?",comunicado-atestado-medico-001,abono de frequência
+Quem avalia o meu comunicado de atestado médico?,comunicado-atestado-medico-001,Secretaria-Geral
+O atestado médico me dá direito a fazer prova em segunda chamada?,comunicado-atestado-medico-002,segunda chamada
+O comunicado de atestado serve para disciplinas EaD?,comunicado-atestado-medico-002,EaD
+Qual é o tempo máximo que posso levar para terminar um curso?,jubilamento-e-reingresso-001,acrescido da metade
+Voltei de um trancamento e quero continuar. Preciso fazer uma nova solicitação?,jubilamento-e-reingresso-001,nova solicitação de matrícula
+"Depois de ser jubilado, posso voltar para a faculdade?",jubilamento-e-reingresso-002,reingressar por novo processo seletivo
+"Se eu voltar depois de jubilado, minhas matérias antigas são aproveitadas na hora?",jubilamento-e-reingresso-002,aproveitamento automático
+Quantos alunos cada orientador de TCC acompanha?,normas-tcc-001,cinco orientandos
+Quantos encontros de orientação do TCC são obrigatórios antes da primeira avaliação?,normas-tcc-002,quatro encontros
+Onde ficam registradas as orientações do TCC?,normas-tcc-002,Ambiente Virtual de Aprendizagem
+A defesa do TCC pode ser feita online?,normas-tcc-002,presencial ou a distância
+Quem lança a nota final do TCC depois da banca?,normas-tcc-002,Núcleo de Suporte de TCCs
+Quem define a data das defesas de TCC?,normas-tcc-002,calendário de defesas
+Existe um setor de apoio para monografias e TCC?,normas-tcc-003,Núcleo de Suporte de Monografias
+Como faço uma solicitação à secretaria pela internet?,portaria-08-2017-processos-administrativos-001,Protocolo on-line
+Sou responsável pelos documentos que anexo num processo?,portaria-08-2017-processos-administrativos-001,veracidade e pela autenticidade
+O que acontece se eu adulterar um documento enviado à faculdade?,portaria-08-2017-processos-administrativos-001,manipulação de imagens
+Posso entrar com recurso repetindo o mesmo pedido de revisão?,portaria-08-2017-processos-administrativos-003,apenas repetem
+Os processos de regime domiciliar seguem essa portaria?,portaria-08-2017-processos-administrativos-003,regulamentação própria
+Quando a minha frequência do mês é considerada publicada?,portaria-08-2017-processos-administrativos-002,8º \(oitavo\) dia do mês subsequente
+Quando saem as menções finais?,portaria-08-2017-processos-administrativos-002,menções finais serão publicadas
+O prazo do processo fica parado nas férias coletivas de fim de ano?,portaria-08-2017-processos-administrativos-005,férias coletivas
+O que é o regime de exercícios domiciliares?,regime-exercicios-domiciliares-001,tratamento excepcional
+Quem tem direito a fazer as atividades em casa?,regime-exercicios-domiciliares-001,Aluna gestante
+Sou atleta e fui convocado para uma seleção. Posso ficar fora das aulas?,regime-exercicios-domiciliares-002,Alunos atletas
+Por quanto tempo vale o regime domiciliar para aluno atleta?,regime-exercicios-domiciliares-003,aluno atleta
+Meu atestado é de 10 dias. Consigo o regime domiciliar?,regime-exercicios-domiciliares-003,inferior a 15
+Qual a duração do regime domiciliar em caso de doença contagiosa?,regime-exercicios-domiciliares-002,45 \(quarenta e cinco\)
+Posso pedir regime domiciliar durante o estágio obrigatório?,regime-exercicios-domiciliares-003,estágios curriculares obrigatórios
+Quantos dias de regime domiciliar tem quem adota uma criança de 3 anos?,regime-exercicios-domiciliares-002,60 \(sessenta\) dias
+Posso pedir vários regimes domiciliares por doença no mesmo semestre?,regime-exercicios-domiciliares-004,45 dias
+Quais documentos levar para pedir o regime domiciliar?,regime-exercicios-domiciliares-004,Código Internacional de Doenças
+Perdi provas durante o afastamento. Como faço a reposição?,regime-exercicios-domiciliares-004,8 dias após o fim do RED
+Em quanto tempo devo pedir o regime domiciliar depois do atestado?,regime-exercicios-domiciliares-005,48 horas
+Outra pessoa pode pedir o regime domiciliar por mim?,regime-exercicios-domiciliares-005,procuração
+Como as faltas são compensadas durante o regime domiciliar?,regime-exercicios-domiciliares-005,compensação das faltas
+Minhas faltas no regime domiciliar são abonadas automaticamente?,regime-exercicios-domiciliares-006,só serão justificadas se os trabalhos
+O que acontece se eu entregar um atestado falso?,regime-exercicios-domiciliares-006,falso
+Onde acompanho o andamento do meu pedido de regime domiciliar?,regime-exercicios-domiciliares-006,acompanhar o processo via Espaço Aluno
+Quais tipos de atividades complementares existem?,atividades-complementares-004,eixos e tipos
+Posso fazer atividades complementares nas férias?,atividades-complementares-003,períodos de recesso
+Quem recebe os meus comprovantes de atividade complementar?,atividades-complementares-006,Central de Atendimento será responsável
+Por quanto tempo os comprovantes de atividade complementar ficam guardados?,atividades-complementares-006,1 \(um\) ano
+Uma atividade que fiz antes de entrar no curso vale como complementar?,atividades-complementares-008,anteriormente ao ingresso
+Meu estágio conta como atividade complementar?,atividades-complementares-008,atividades de estágio
+Trabalho na área do meu curso. O emprego conta horas complementares?,atividades-complementares-008,atividades profissionais
+Qual o máximo de horas por tipo de atividade num curso que exige 300 horas complementares?,atividades-complementares-009,180 horas
+Quantas horas vale assistir a uma palestra como ouvinte?,atividades-complementares-019,25 horas por evento
+Quantas horas ganho por apresentar um trabalho em evento internacional?,atividades-complementares-018,50 horas para evento internacional
+Quantas horas vale ser representante estudantil?,atividades-complementares-013,20 horas por mandato
+Quantas linhas o relatório de evento precisa ter?,atividades-complementares-026,20 linhas
+Posso contar a monitoria como atividade complementar?,atividades-complementares-004,monitoria
+Quantos créditos posso cursar por semestre?,regimento-geral-2026-037,40 \(quarenta\) créditos
+Quantas horas equivale um crédito acadêmico?,regimento-geral-2026-037,15 \(quinze\) horas
+Posso adiantar matérias de semestres mais à frente?,regimento-geral-2026-039,É vedada a matrícula
+Posso fazer menos matérias por semestre e me formar mais tarde?,regimento-geral-2026-038,tempo superior ao prazo mínimo
+Quantos dias letivos tem o ano acadêmico?,regimento-geral-2026-042,200 \(duzentos\) dias
+O que são os períodos especiais entre os semestres?,regimento-geral-2026-042,períodos especiais
+Perco a vaga se não fizer a matrícula no prazo do edital?,regimento-geral-2026-044,perderá o direito à vaga
+Como renovo a minha matrícula a cada semestre?,regimento-geral-2026-045,renovada semestralmente
+Posso me transferir de outra faculdade para o UniCEUB?,regimento-geral-2026-046,processo seletivo específico para transferência
+Quais documentos preciso apresentar para pedir transferência?,regimento-geral-2026-046,Histórico acadêmico
+Dá para encurtar o curso se eu tiver desempenho excepcional?,regimento-geral-2026-047,extraordinário aproveitamento
+Posso trancar só uma disciplina em vez do semestre inteiro?,regimento-geral-2026-048,trancamento parcial
+"Quando eu voltar do trancamento, qual matriz curricular vale para mim?",regimento-geral-2026-048,matriz vigente
+Em quais casos eu perco o vínculo com a faculdade?,regimento-geral-2026-048,Perderá automaticamente
+"Depois de desligado, posso pedir meu histórico?",regimento-geral-2026-049,certidão ou histórico
+O que significa ser reprovado por faltas?,regimento-geral-2026-053,reprovado por faltas
+Quais são as menções que posso tirar numa disciplina?,regimento-geral-2026-055,Média Superior
+Quantas avaliações há por semestre?,regimento-geral-2026-054,duas avaliações
+Quem analisa o recurso quando peço revisão de uma nota?,regimento-geral-2026-054,comissão composta
+Posso contestar a decisão da comissão de revisão?,regimento-geral-2026-055,última instância administrativa
+Quais são os meus direitos como estudante?,regimento-geral-2026-058,São direitos do estudante
+Quais são os deveres do aluno?,regimento-geral-2026-059,Manter atualizados seus dados cadastrais
+Os alunos têm representantes nos colegiados da faculdade?,regimento-geral-2026-059,voz e voto
+Posso ser punido por algo que postei na internet?,regimento-geral-2026-068,ambientes digitais externos
+Quais são os tipos de infração disciplinar?,regimento-geral-2026-073,Leves
+Qual a duração máxima de uma suspensão?,regimento-geral-2026-074,até 10 \(dez\) dias letivos
+O que é o Núcleo Docente Estruturante?,regimento-geral-2026-026,Núcleo Docente Estruturante
+Quantas vezes por semestre se reúne o Colegiado de Curso?,regimento-geral-2026-030,uma vez por semestre
+O que faz o coordenador de curso?,regimento-geral-2026-024,Coordenação de Curso é o órgão
+O professor que faltar precisa repor a aula?,regimento-geral-2026-067,recomposição acadêmica obrigatória
+O uso de inteligência artificial nos trabalhos é regulado?,regimento-geral-2026-008,Inteligência Artificial

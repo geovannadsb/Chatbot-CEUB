@@ -1,6 +1,6 @@
 # Ajuste dos embeddings
 
-**Fase:** 2 · Busca, treino e consultas · **Frente:** B · Documentos · **Situação:** não iniciada
+**Fase:** 2 · Busca, treino e consultas · **Frente:** B · Documentos · **Situação:** em andamento (pares e script prontos; falta rodar o treino no Kaggle ou Colab e a conferência do grupo)
 
 ## O que faz
 
@@ -14,12 +14,12 @@ Ajusta o modelo de embeddings com pares de pergunta e trecho dos documentos do U
 
 ## Pronta quando
 
-- [ ] Os pares de pergunta e trecho foram escritos (a Groq pode rascunhar as perguntas, o grupo revisa todas) e cobrem os principais documentos. Na v1 o conjunto é pequeno (proposta: cerca de 60 pares, uns 15 deles de teste); mais pares ficam para depois da v1 (D-008).
-- [ ] Os pares de teste foram separados antes do treino e não entram nele.
-- [ ] O treino rodou até o fim em GPU gratuita, e o tempo gasto e a cota usada estão anotados (T-006).
-- [ ] Há uma tabela antes e depois do ajuste, com o mesmo conjunto de teste (T-004).
-- [ ] O modelo ajustado está salvo e o índice foi gerado de novo com ele.
-- [ ] O notebook ou script de treino está no repositório, sem chaves nem senhas, para poder ser mostrado na apresentação.
+- [x] Os pares de pergunta e trecho foram escritos e cobrem os principais documentos. **97 pares em `documentos/pares_treino.csv`** (escritos pelo agente em 2026-12-02 a partir dos trechos; o grupo ainda precisa conferir), sobre 53 dos 137 trechos, de todos os 8 documentos. Cada par traz uma frase (`confere`) que o trecho precisa conter, e um script conferiu os 97. O modelo pronto acerta 48 deles em 1º lugar e 82 entre os 5 primeiros, então há o que aprender. (A proposta antiga era ~60 pares; ficaram 97 porque o teste já existia.)
+- [x] Os pares de teste foram separados antes do treino e não entram nele. **O teste são as 32 perguntas de `documentos/perguntas_busca.csv`** (22 com resposta); `treinar_embeddings.py` para com erro se alguma delas aparecer no treino. Atenção: treino e teste usam os mesmos trechos (o chatbot sempre busca nos mesmos 137), só as perguntas são diferentes. O teste mede se o modelo aprendeu a achar esses trechos com perguntas novas, não se serve para documentos que nunca viu; isso entra na apresentação como limite.
+- [ ] O treino rodou até o fim em GPU gratuita, e o tempo gasto e a cota usada estão anotados (T-006). Sai em `resultados_treino.json` (`segundos_de_treino`, `gpu`).
+- [ ] Há uma tabela antes e depois do ajuste, com o mesmo conjunto de teste (T-004). Linha de base: 15/22 em 1º, 19/22 entre os 5 (modelo pronto). O script imprime e grava o "depois".
+- [ ] O modelo ajustado está salvo e o índice foi gerado de novo com ele (`BUSCA_MODELO=ajustado python documentos/busca.py --construir`), e o limite "sem conteúdo suficiente" foi recalibrado com `avaliar_busca.py`.
+- [x] O script de treino está no repositório, sem chaves nem senhas: `documentos/treinar_embeddings.py` (sentence-transformers, perda MultipleNegativesRankingLoss, 4 épocas, taxa 2e-5, lote 16, semente 42; exporta o modelo para ONNX e confere que o ONNX dá o mesmo vetor). **Ainda não foi rodado**: aqui o PyTorch é bloqueado pelo Windows. A parte de dados e a medição foram testadas com o modelo ONNX e dão os mesmos 15/22 e 19/22 do `avaliar_busca.py`.
 
 ## Vem de
 
@@ -27,6 +27,13 @@ NFR-12, D-002, D-004, T-004 e T-006.
 
 ## Como testar
 
-A escrever na entrega.
+**Rodar o treino (uma pessoa do grupo, uma vez):**
+
+1. No Kaggle (ou Colab), crie um notebook com GPU ligada e envie estes 4 arquivos de `documentos/` para a mesma pasta: `treinar_embeddings.py`, `trechos.jsonl`, `pares_treino.csv`, `perguntas_busca.csv`.
+2. Rode `pip install -q sentence-transformers onnx onnxscript` e depois `python treinar_embeddings.py --pasta . --saida saida`.
+3. Deve imprimir "ANTES" e "DEPOIS" e uma tabela 1º lugar / entre os 5. Baixe a pasta `saida/` e copie `saida/e5-small-ajustado` para `models/` do projeto, e `saida/resultados_treino.json` para `documentos/`.
+4. Na raiz do projeto: `BUSCA_MODELO=ajustado python documentos/busca.py --construir` e depois `BUSCA_MODELO=ajustado python documentos/avaliar_busca.py`. Compare com `python documentos/avaliar_busca.py` (modelo pronto) e escolha um novo limite.
+
+Se o "depois" não for melhor que o "antes", o resultado é registrado como está (ver "O que não faz").
 
 Depende de: 02-01.
