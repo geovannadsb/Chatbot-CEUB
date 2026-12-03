@@ -31,7 +31,7 @@ from verificar import PASTA, carregar  # noqa: E402
 
 
 def candidatos():
-    return {
+    todos = {
         "TF-IDF + regressão": montar().set_params(clf__C=0.5),
         "BERTimbau + regressão": Pipeline([
             ("bert", EmbeddingsBert()),
@@ -39,9 +39,18 @@ def candidatos():
         ]),
         "BERTimbau ajustado": BertAjustado(epocas=8, taxa=3e-5),
     }
+    if SO:  # --so "nome": treina e salva só esse (D-010: BERTimbau + regressão, 1,6 KB em vez de 436 MB)
+        return {SO: todos[SO]}
+    return todos
+
+
+SO = None
 
 
 def main() -> int:
+    global SO
+    if "--so" in sys.argv:
+        SO = sys.argv[sys.argv.index("--so") + 1]
     x_tr, y_tr = xy(carregar(PASTA / "treino.csv"))
     x_te, y_te = xy(carregar(PASTA / "teste.csv"))
     dobras = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)

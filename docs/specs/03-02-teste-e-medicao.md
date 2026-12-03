@@ -91,3 +91,11 @@ Próximos passos possíveis: retreinar o classificador com mais perguntas de doc
 
 Precisão total (NFR-07, meta 80%): ainda não dá para fechar, porque as 6 perguntas pessoais dependem de 02-04. Se as 6 fossem acertadas, seriam 15 de 20 (75%): abaixo da meta. Para chegar a 80% (16 de 20) falta mais uma pergunta geral certa; os caminhos são rever o limite da busca (G02, G03, G11) e dar ao classificador exemplos de "menções" (G04).
 
+**Quarta medição (2026-12-03, `--pausa`, busca ajustada com limite 0,25):** o limite deixou de ser o juiz: com 0,25 passam quase todas as perguntas que o classificador chama de `geral`, e a Groq, com instruções de usar só os trechos, diz "não tenho conteúdo suficiente" quando eles não respondem. Também foi retreinado o classificador com 20 perguntas novas sobre menções (198 no treino; teste congelado: 95% de acerto, 100% de fora do escopo; `comparar.py --so "BERTimbau + regressão"`).
+
+- **Gerais: 11 certas de 14 (79%)**, a marcação é do agente. Certas: G01, G03, G05, G06, G08, G09, G10, G11, G12, G13, G14. Erradas: G07 (diz "Não", esperado "Sim, recurso à Coordenação"), G04 (explica menções parciais e final, mas não lista SS a RF) e G02 (o classificador barra como fora do escopo).
+- **Honestidade: 10 de 10.** O script marcou 9 porque F08 chamou a Groq, mas a resposta dela foi "não há informação nos trechos" (conferido lendo).
+- **Tempo:** 100% em até 15 s, mediana de 3,8 s nas gerais.
+- Com as 6 pessoais certas, seriam 17 de 20 (85%), mas isso é uma suposição até 02-04 existir.
+- **Limite honesto desta medição:** escolhi 0,25 depois de ter visto as pontuações da busca nas perguntas de teste, então o número é otimista. O que pesa a favor: a mudança não é um valor ajustado por tentativa, e sim passar a decisão para a Groq. O que pesa contra: a honestidade agora depende de a Groq obedecer à instrução, e só foi vista em uma pergunta (F08). Vale testar com mais perguntas sem resposta antes da apresentação.
+

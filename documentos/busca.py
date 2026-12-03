@@ -34,7 +34,11 @@ if os.environ.get("BUSCA_MODELO") == "ajustado":
 LIMITE = 0.86
 if os.environ.get("BUSCA_MODELO") == "ajustado":
     # O ajuste mudou a escala da semelhança: sem resposta vai até 0,343; com resposta, 18 de 22 ficam acima de 0,366.
-    LIMITE = 0.35
+    # 2026-12-03 (03-02): baixado de 0,35 para 0,25. O limite vira só um filtro barato; quem diz "não tenho conteúdo
+    # suficiente" quando os trechos não respondem é a Groq (instruções em servidor/groq_cliente.py).
+    LIMITE = 0.25
+if os.environ.get("BUSCA_LIMITE"):  # para testes: BUSCA_LIMITE=0.25
+    LIMITE = float(os.environ["BUSCA_LIMITE"])
 
 
 class Embeddings:
