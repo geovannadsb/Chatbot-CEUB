@@ -2,22 +2,22 @@ tipo,pergunta,documento,deve_conter
 com_resposta,Qual a frequência mínima para não reprovar por falta?,,75%
 com_resposta,Por quantos semestres posso trancar a matrícula?,jubilamento-e-reingresso.pdf,4 \(quatro\) semestres
 com_resposta,O que acontece se eu não renovar a matrícula?,jubilamento-e-reingresso.pdf,status de abandono
-com_resposta,Quando o aluno perde o vínculo com a instituição por jubilamento?,jubilamento-e-reingresso.pdf,dois semestres letivos
+com_resposta,Depois de quanto tempo como abandonado eu sou desligado da faculdade?,jubilamento-e-reingresso.pdf,dois semestres letivos
 com_resposta,O jubilamento se aplica a quem faz Medicina?,jubilamento-e-reingresso.pdf,não se aplicam ao curso de Medicina
-com_resposta,O tempo de trancamento conta no tempo máximo para concluir o curso?,jubilamento-e-reingresso.pdf,contabilizado
-com_resposta,Qual o prazo para entregar o comunicado de atestado médico?,comunicado-atestado-medico.pdf,24 horas
-com_resposta,Para ausências de quantos dias vale o comunicado de atestado médico?,comunicado-atestado-medico.pdf,entre 5 e 7 dias
+com_resposta,"Se eu trancar, esse tempo conta no prazo máximo para me formar?",jubilamento-e-reingresso.pdf,contabilizado
+com_resposta,Já voltei às aulas depois do atestado. Até quando posso entregá-lo?,comunicado-atestado-medico.pdf,24 horas
+com_resposta,Fiquei afastada 6 dias por doença. Como justifico minhas faltas?,comunicado-atestado-medico.pdf,entre 5 e 7 dias
 com_resposta,Disciplinas que cursei há muito tempo ainda podem ser aproveitadas? Qual o limite de anos?,aproveitamento-de-estudos.pdf,últimos 8 anos
-com_resposta,Quantos por cento do conteúdo precisa ser igual para aproveitar uma disciplina?,aproveitamento-de-estudos.pdf,70%
+com_resposta,"Minha matéria de outra faculdade é parecida com a daqui, mas não igual. Quanto ela precisa ser parecida para valer?",aproveitamento-de-estudos.pdf,70%
 com_resposta,Posso aproveitar mais da metade das disciplinas do meu curso?,aproveitamento-de-estudos.pdf,50%
 com_resposta,Posso aproveitar o estágio ou o TCC que fiz em outra faculdade?,aproveitamento-de-estudos.pdf,Projetos Integradores e os estágios não serão objeto
-com_resposta,Qual o prazo para pedir revisão de menção ou de frequência?,portaria-08-2017-processos-administrativos.pdf,8 \(oito\) dias
-com_resposta,Os prazos dos processos contam em quais dias da semana?,portaria-08-2017-processos-administrativos.pdf,segunda a sábado
-com_resposta,Por quanto tempo devo guardar os documentos físicos de um processo?,portaria-08-2017-processos-administrativos.pdf,10 \(dez\) dias
+com_resposta,Não concordei com minha nota. Quanto tempo tenho para pedir revisão?,,8 \(oito\) dias
+com_resposta,"Se um prazo é de 8 dias, o sábado conta? E o domingo?",portaria-08-2017-processos-administrativos.pdf,segunda a sábado
+com_resposta,Me devolveram o documento impresso que entreguei na Central. Por quanto tempo preciso guardá-lo?,portaria-08-2017-processos-administrativos.pdf,10 \(dez\) dias
 com_resposta,Até qual dia letivo do semestre seguinte os recursos de revisão precisam ser concluídos?,portaria-08-2017-processos-administrativos.pdf,15º
 com_resposta,"Em caso de gravidez, por quanto tempo posso realizar as atividades remotamente sendo aluna?",regime-exercicios-domiciliares.pdf,licença por gestação
 com_resposta,Copiar o trabalho de outra pessoa é considerado infração acadêmica?,regimento-geral-2026.pdf,utilização indevida de trabalhos de terceiros
-com_resposta,Como é feita a colação de grau?,regimento-geral-2026.pdf,sessão solene
+com_resposta,Como é a cerimônia de formatura?,regimento-geral-2026.pdf,sessão solene
 com_resposta,Quantas horas de aula correspondem a 5 créditos?,regimento-geral-2026.pdf,75 \(setenta e cinco\) horas
 com_resposta,O que precisa constar no comprovante de uma atividade complementar?,atividades-complementares.pdf,assinado pelo realizador
 com_resposta,"Se entrei por transferência, ainda preciso cumprir as horas de atividades complementares?",atividades-complementares.pdf,ficam sujeitos ao cumprimento da carga horária
