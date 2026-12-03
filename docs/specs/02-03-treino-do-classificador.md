@@ -84,3 +84,16 @@ Rodar: `pip install -r classificador/requirements.txt` e `python classificador/c
 - Com 5 perguntas fora do escopo no teste, cada erro vale 20 pontos. Para medir com mais segurança, é preciso um teste maior.
 - O modelo salvo funciona sem internet: o BERTimbau vem do cache. A primeira pergunta leva cerca de 20 s para carregar o modelo; depois, cerca de 10 ms por pergunta.
 - Ainda erra a fronteira entre a regra de faltas e as faltas do aluno ("qual o limite de faltas" sai como `faltas`, 53%). Mais exemplos de treino nessa fronteira devem ajudar.
+
+### Mais perguntas de treino (2026-12-03)
+
+Depois da primeira medição do fluxo (03-02), o classificador barrava como `fora_do_escopo` perguntas sobre documentos. O agente escreveu 99 perguntas novas (58 geral, 30 fora do escopo parecidas com geral, 12 faltas e 10 professor), com abreviações, sem acento e gíria, e as acrescentou só ao treino (`separar.py --novas-no-treino`). Foram cortadas 11 quase iguais a perguntas já existentes, para não vazar nada do teste. O `teste.csv` (20 perguntas) não mudou. Treino: 80 → 179 perguntas.
+
+| | Antes (80 perguntas) | Depois (179 perguntas) |
+|---|---|---|
+| F1 na validação cruzada (só treino) | 0,83 | 0,86 |
+| Acerto no teste congelado | 90% | **95%** |
+| Fora do escopo reconhecido | 80% (meta 90%: não) | **100%** (meta 90%: sim) |
+
+As duas metas do grupo (80% e 90%) foram atingidas. O único erro no teste é "quantas faltas posso ter no maximo numa disciplina?" (regra geral lida como faltas pessoais). Cada erro vale 5 pontos em 20 perguntas, então a diferença de 90% para 95% é de uma pergunta. As perguntas novas foram escritas pelo mesmo agente: valem menos que perguntas dos colegas.
+

@@ -99,3 +99,102 @@ pergunta,tipo,autor
 "oi tudo bem?",fora_do_escopo,agente
 "Cancela minha matrícula agora",fora_do_escopo,agente
 "quanto eu tirei na prova de banco de dados",fora_do_escopo,agente
+pq reprovei por falta mesmo com media boa,geral,agente
+vcs tem regra de qts avaliacoes por materia?,geral,agente
+o q é a menção SR,geral,agente
+"como ficam as menções MM e MI, passa ou nao",geral,agente
+qual o prazo max pra eu terminar o curso,geral,agente
+"tranquei o curso e passou 2 anos, perco a vaga?",geral,agente
+o que é jubilamento,geral,agente
+quando o aluno é jubilado?,geral,agente
+depois de jubilado dá pra voltar pra faculdade?,geral,agente
+como faço pra reingressar no curso?,geral,agente
+posso trancar so uma materia ou tem q ser tudo,geral,agente
+"pedi trancamento fora do prazo, e agora",geral,agente
+precisa de atestado de quantos dias pro RED?,geral,agente
+quem pode pedir regime domiciliar,geral,agente
+grávida pode ficar em casa e fazer trabalhos?,geral,agente
+atestado de 3 dias abona falta?,geral,agente
+Qual o prazo para entregar o atestado médico depois da consulta?,geral,agente
+onde eu entrego o atestado?,geral,agente
+"minha nota ta errada, como peço revisao",geral,agente
+quantos dias tenho pra pedir revisao de prova?,geral,agente
+"e se o professor negar a revisão, pra quem recorro",geral,agente
+quem julga o recurso de nota?,geral,agente
+posso aproveitar materia que fiz em outra faculdade?,geral,agente
+de quantos anos atras vale o aproveitamento de estudos,geral,agente
+TCC pode ser feito em dupla?,geral,agente
+qual o formato do TCC? tem norma ABNT?,geral,agente
+quantas horas de ativ complementar preciso pra formar,geral,agente
+curso online conta como atividade complementar?,geral,agente
+monitoria vale hora complementar?,geral,agente
+Como funciona a transferencia de turno?,geral,agente
+existe prova de segunda chamada?,geral,agente
+o que acontece se eu colar na prova,geral,agente
+plagio no TCC da o que?,geral,agente
+posso fazer prova em outra data se tiver trabalho?,geral,agente
+quais documentos preciso pra pedir aproveitamento,geral,agente
+a reprovacao por falta bloqueia materia que depende dela?,geral,agente
+quantas vezes posso reprovar na mesma disciplina,geral,agente
+tem como cancelar a matricula e voltar depois?,geral,agente
+Qual a diferença entre cancelamento e desligamento?,geral,agente
+qto tempo demora pra resolverem um processo administrativo,geral,agente
+como abrir recurso administrativo na faculdade,geral,agente
+o aluno pode ser representado por outra pessoa em processo?,geral,agente
+posso fazer disciplina em outro curso do CEUB?,geral,agente
+tem limite de creditos por semestre,geral,agente
+como funciona o estagio curricular,geral,agente
+estagio de outra faculdade vale aqui?,geral,agente
+o aluno atleta tem algum direito especial,geral,agente
+Servidor militar transferido pode continuar o curso?,geral,agente
+qual a carga horaria minima pra concluir o curso,geral,agente
+o regimento fala de colacao de grau?,geral,agente
+qual o minimo de presenca pra aprovar? 75?,geral,agente
+posso faltar em dia de prova e fazer depois,geral,agente
+p/ q serve o regimento geral?,geral,agente
+existe prazo pra pedir o RED?,geral,agente
+quanto tempo dura o RED,geral,agente
+limite de faltas por semestre eh qnt?,geral,agente
+quantas faltas eu tenho hj em redes,faltas,agente
+qts faltas tenho em IA?,faltas,agente
+to com muita falta em calculo? me fala,faltas,agente
+qual meu % de presença em banco de dados,faltas,agente
+preciso saber minha frequencia em todas as disciplinas,faltas,agente
+posso faltar mais quantas vezes em estatistica sem reprovar,faltas,agente
+Quantas faltas me restam em programação?,faltas,agente
+quantas aulas ja perdi em engenharia de software,faltas,agente
+minha presenca em sistemas operacionais ta quanto,faltas,agente
+qts vezes eu faltei na materia de redes,faltas,agente
+quem da aula de calculo pra mim,professor,agente
+prof de estatistica quem é,professor,agente
+me diz quem ministra eng de software pra mim,professor,agente
+quem é o docente de programação esse semestre pra mim,professor,agente
+qm da aula de algoritmos na minha turma,professor,agente
+quem ta dando matematica discreta pra mim?,professor,agente
+quando comecam as aulas do proximo semestre,fora_do_escopo,agente
+qual a data da matricula do semestre q vem,fora_do_escopo,agente
+tem feriado na semana q vem? tem aula?,fora_do_escopo,agente
+quando sai o resultado da prova,fora_do_escopo,agente
+qual a minha media final em calculo,fora_do_escopo,agente
+quanto tirei na prova de IA?,fora_do_escopo,agente
+qual meu horario de aula amanha,fora_do_escopo,agente
+quanto é a mensalidade do curso de computação,fora_do_escopo,agente
+tem desconto na mensalidade pra quem indica amigo?,fora_do_escopo,agente
+como funciona o FIES no CEUB,fora_do_escopo,agente
+qual o telefone da secretaria,fora_do_escopo,agente
+onde fica a biblioteca e que horas abre,fora_do_escopo,agente
+faz o trancamento da minha matricula pra mim,fora_do_escopo,agente
+pede revisao da minha nota de IA pra mim por favor,fora_do_escopo,agente
+quantas faltas o fulano da minha turma tem,fora_do_escopo,agente
+entra no espaço aluno e baixa meu historico,fora_do_escopo,agente
+me ajuda a escrever meu TCC,fora_do_escopo,agente
+faz meu trabalho de banco de dados ai,fora_do_escopo,agente
+qual melhor linguagem de programacao pra aprender,fora_do_escopo,agente
+como faço um bolo de chocolate,fora_do_escopo,agente
+quem vai ganhar o campeonato brasileiro?,fora_do_escopo,agente
+vc é uma IA? como funciona o chatgpt,fora_do_escopo,agente
+"bom dia, tudo certo?",fora_do_escopo,agente
+qual o calendario academico de 2026,fora_do_escopo,agente
+quando é o recesso de julho?,fora_do_escopo,agente
+tem vaga de estagio na faculdade?,fora_do_escopo,agente
+como funciona a bolsa de iniciacao cientifica,fora_do_escopo,agente

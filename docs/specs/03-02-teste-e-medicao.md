@@ -81,3 +81,6 @@ Por que as gerais erraram (modelo ajustado):
 - O resultado da honestidade conta como "admitiu não saber" mesmo quando a recusa veio do limite de busca em perguntas que tinham resposta: o teste não mede quantas vezes o chatbot recusa uma pergunta que podia responder (só a precisão mede isso).
 
 Próximos passos possíveis: retreinar o classificador com mais perguntas de documentos, rever o limite da busca (os 32 pares foram ajustados em outro conjunto), e esperar o limite da Groq entre perguntas.
+
+**Segunda medição (mesmo dia, classificador com 179 perguntas de treino, busca ajustada):** honestidade 10/10 (100%), tempo 24/24 em até 15 s (100%). Gerais: 7 certas de 12 respondidas; G10 e G14 não foram respondidas porque a Groq devolveu 429 (limite do plano gratuito, T-001). O classificador ainda barra G04 (menções) como fora do escopo; G10 passou a ser classificada como geral. A precisão das gerais não é comparável com a primeira medição enquanto o limite da Groq barrar perguntas: falta esperar entre perguntas ou repetir em outro momento.
+
