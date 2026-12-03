@@ -6,6 +6,7 @@ Variáveis de ambiente:
 """
 
 import os
+import re
 
 from groq import APIStatusError, Groq, RateLimitError
 
@@ -31,6 +32,12 @@ INSTRUCOES = (
     "faculdades, e não dê suposições, exemplos, listas ou passos, mesmo com "
     "ressalvas."
 )
+
+
+def _limpar(texto: str) -> str:
+    """Tira marcadores de citação como 【1】 ou 【1†fonte】, que a tela não entende."""
+    texto = re.sub(r"\s*【[^】]*】", "", texto)
+    return texto.strip()
 
 
 class ErroGroq(Exception):
@@ -80,7 +87,7 @@ def responder(pergunta: str, modelo: str | None = None) -> tuple[str, str]:
         raise ErroGroq(502, f"A Groq recusou o pedido (código {e.status_code}).")
     except Exception as e:  # rede, tempo esgotado
         raise ErroGroq(502, f"Não foi possível falar com a Groq ({type(e).__name__}).")
-    return (r.choices[0].message.content or "").strip(), modelo
+    return _limpar(r.choices[0].message.content or ""), modelo
 
 
 INSTRUCOES_DOCUMENTOS = (
@@ -118,4 +125,4 @@ def responder_com_trechos(pergunta: str, trechos: list[dict], modelo: str | None
         raise ErroGroq(502, f"A Groq recusou o pedido (código {e.status_code}).")
     except Exception as e:
         raise ErroGroq(502, f"Não foi possível falar com a Groq ({type(e).__name__}).")
-    return (r.choices[0].message.content or "").strip(), modelo
+    return _limpar(r.choices[0].message.content or ""), modelo

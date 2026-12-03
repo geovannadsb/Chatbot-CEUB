@@ -31,6 +31,7 @@ Arquivos: `avaliacao/perguntas_teste.csv` (20 de precisão: 14 gerais com artigo
 
 1. Suba o servidor: `uvicorn servidor.app:app --port 8000`.
 2. Em outro terminal: `python avaliacao/medir.py --disciplina "nome de uma disciplina sua"`. Para cada pergunta aparecem a resposta, o tempo e a resposta esperada com a fonte. Marque `c` (certa) ou `e` (errada).
+   Desde 2026-12-03 o script também mostra o tipo achado pelo classificador (e avisa quando difere do esperado) e as fontes mostradas na resposta. Com `--auto`, as 10 perguntas de honestidade são marcadas sozinhas: certa se o chatbot admitiu não saber sem chamar a Groq.
 3. No fim aparece o resumo: precisão (meta 80%), honestidade (meta 90%) e tempo (90% em até 15 s). O arquivo vai para `avaliacao/resultados/`, fora do Git, sem as respostas das perguntas pessoais (NFR-10).
 
 ### Medição de "antes" (2026-11-25, servidor de 01-04, sem documentos nem Espaço Aluno)

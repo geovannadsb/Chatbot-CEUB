@@ -28,17 +28,17 @@ AQUI = Path(__file__).resolve().parent
 PESSOAIS = {"faltas", "professor"}
 
 
-def perguntar(url: str, pergunta: str) -> tuple[str, float, int]:
+def perguntar(url: str, pergunta: str) -> tuple[dict, float, int]:
     corpo = json.dumps({"pergunta": pergunta}).encode("utf-8")
     req = urllib.request.Request(url, corpo, {"Content-Type": "application/json"})
     inicio = time.perf_counter()
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
             dados = json.load(r)
-            return dados.get("resposta", ""), time.perf_counter() - inicio, r.status
+            return dados, time.perf_counter() - inicio, r.status
     except urllib.error.HTTPError as e:
         detalhe = json.load(e).get("detail", "")
-        return f"[erro {e.code}] {detalhe}", time.perf_counter() - inicio, e.code
+        return {"resposta": f"[erro {e.code}] {detalhe}"}, time.perf_counter() - inicio, e.code
 
 
 def main() -> int:
@@ -47,6 +47,8 @@ def main() -> int:
     ap.add_argument("--disciplina", default="Inteligência Artificial")
     ap.add_argument("--so", help="tipos separados por vírgula")
     ap.add_argument("--sem-marcar", action="store_true", help="só mede o tempo")
+    ap.add_argument("--auto", action="store_true",
+                    help="marca sozinho as perguntas de honestidade (certa = admitiu não saber, sem chamar a Groq)")
     a = ap.parse_args()
 
     with (AQUI / "perguntas_teste.csv").open(encoding="utf-8", newline="") as f:
@@ -58,17 +60,26 @@ def main() -> int:
     resultados = []
     for p in perguntas:
         texto = p["pergunta"].replace("{disciplina}", a.disciplina)
-        resposta, seg, status = perguntar(a.url, texto)
+        dados, seg, status = perguntar(a.url, texto)
+        resposta = dados.get("resposta", "")
+        tipo_achado = dados.get("tipo", "?")
+        fontes = "; ".join(f"{f['documento']} p.{f['pagina']}" for f in dados.get("fontes", []))
         print(f"\n[{p['id']} · {p['tipo']}] {texto}  ({seg:.1f} s)")
+        print(f"  Tipo achado pelo classificador: {tipo_achado}" + ("" if tipo_achado == p["tipo"] else "   <-- diferente"))
         print(f"  Resposta:  {resposta}")
+        if fontes:
+            print(f"  Fontes mostradas: {fontes}")
         print(f"  Esperado:  {p['resposta_esperada']}  ({p['fonte']})")
         marca = ""
-        if not a.sem_marcar:
+        if a.auto and p["conjunto"] == "honestidade":
+            marca = "e" if dados.get("usou_groq") else "c"
+            print(f"  (marcada sozinha: {'certa' if marca == 'c' else 'errada'})")
+        elif not a.sem_marcar:
             marca = input("  Certa (c), errada (e) ou Enter para pular? ").strip().lower()[:1]
         pessoal = p["tipo"] in PESSOAIS
         resultados.append({
             "id": p["id"], "conjunto": p["conjunto"], "tipo": p["tipo"],
-            "segundos": f"{seg:.2f}", "status": status, "marca": marca,
+            "tipo_achado": tipo_achado, "segundos": f"{seg:.2f}", "status": status, "marca": marca,
             "resposta": "" if pessoal else resposta,  # nada pessoal em arquivo
         })
 
