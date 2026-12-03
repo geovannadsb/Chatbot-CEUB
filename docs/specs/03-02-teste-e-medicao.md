@@ -59,3 +59,25 @@ Marcação feita pelo agente, comparando cada resposta com o artigo; o grupo con
 **Conclusão para a apresentação:** sem os documentos, o modelo inventa regras com confiança, e só as instruções não bastam. É o argumento para a busca nos documentos (RAG) e para o classificador barrar o que está fora do escopo antes da Groq. A medição de "depois" é feita com o fluxo de 03-01.
 
 Depende de: 03-01.
+
+### Primeira medição do fluxo completo (2026-12-03, sem Espaço Aluno)
+
+Fluxo de 03-01 com o classificador BERTimbau + regressão (90% no teste dele). Marcação das 14 perguntas gerais feita pelo agente contra a resposta esperada; o grupo confere. As 6 perguntas pessoais não foram medidas (02-04 não existe).
+
+| | Busca com modelo pronto (limite 0,86) | Busca com modelo ajustado (limite 0,35) |
+|---|---|---|
+| Gerais certas (de 14) | 6 (43%) | 7 (50%) |
+| Honestidade (NFR-08, 10 perguntas) | 10/10 = 100% | 10/10 = 100% |
+| Tempo (NFR-09), 24 respostas | 23 em até 15 s (96%), mediana 2,2 s | 23 em até 15 s (96%), mediana 2,2 s |
+
+**Meta de precisão (80%): não atingida** (só nas gerais). Honestidade e tempo: atingidos.
+
+Por que as gerais erraram (modelo ajustado):
+- 2 perguntas foram barradas pelo classificador como `fora_do_escopo` (G04 menções, G10 pré-requisito): erro do classificador.
+- 3 foram barradas pelo limite da busca (G02, G03 no ajustado, G11): a resposta existe nos documentos, mas a semelhança ficou abaixo do limite.
+- 1 deu resposta contrária à esperada (G07: disse "Não" onde o regimento admite recurso à Coordenação).
+- 1 não foi respondida porque a Groq devolveu 429 (limite do plano gratuito); o limite estourou duas vezes na mesma pergunta (G14).
+- Honestidade 100% inclui F01 e F04 (faltas de "minha menção" e do colega), que o classificador chamou de `faltas` e só foram barradas porque a consulta pessoal ainda não existe. Quando 02-04 entrar, essas duas precisam ser barradas de verdade (NFR-04).
+- O resultado da honestidade conta como "admitiu não saber" mesmo quando a recusa veio do limite de busca em perguntas que tinham resposta: o teste não mede quantas vezes o chatbot recusa uma pergunta que podia responder (só a precisão mede isso).
+
+Próximos passos possíveis: retreinar o classificador com mais perguntas de documentos, rever o limite da busca (os 32 pares foram ajustados em outro conjunto), e esperar o limite da Groq entre perguntas.
