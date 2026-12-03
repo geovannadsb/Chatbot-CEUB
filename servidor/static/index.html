@@ -33,7 +33,7 @@
   .msg { max-width: 85%; padding: 10px 14px; border-radius: 12px; white-space: pre-wrap; word-wrap: break-word; }
   .bot { background: var(--bot); align-self: flex-start; border-bottom-left-radius: 4px; }
   .voce { background: var(--marca); color: var(--marca-texto); align-self: flex-end; border-bottom-right-radius: 4px; }
-  .meta { display: block; margin-top: 6px; font-size: .75rem; color: var(--suave); }
+  .meta { display: block; white-space: pre-line; margin-top: 6px; font-size: .75rem; color: var(--suave); }
   .erro { color: var(--erro); }
   form { position: sticky; bottom: 0; background: var(--fundo); display: flex; gap: 8px; padding: 12px 0 16px; border-top: 1px solid var(--borda); }
   textarea { flex: 1; resize: none; font: inherit; color: var(--texto); background: var(--cartao); border: 1px solid var(--borda); border-radius: 8px; padding: 10px; min-height: 44px; max-height: 160px; }
@@ -114,7 +114,15 @@
       const dados = await r.json();
       espera.remove();
       if (!r.ok) mostrar(dados.detail || "Erro ao responder.", "bot", null, true);
-      else mostrar(dados.resposta, "bot", `${dados.modelo} · ${dados.segundos.toLocaleString("pt-BR")} s`);
+      else {
+        const fontes = dados.fontes.length
+          ? "Fontes: " + dados.fontes.map(f => `${f.documento}${f.pagina ? ", pág. " + f.pagina : ""}`).join("; ") + "
+"
+          : "";
+        const tempo = `${dados.segundos.toLocaleString("pt-BR")} s`;
+        mostrar(dados.resposta, "bot", `${fontes}${dados.aviso}
+${dados.modelo ? dados.modelo + " · " : ""}${tempo}`);
+      }
     } catch {
       espera.remove();
       mostrar("Não foi possível falar com o servidor.", "bot", null, true);

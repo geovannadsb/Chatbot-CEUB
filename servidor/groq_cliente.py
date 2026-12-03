@@ -81,3 +81,41 @@ def responder(pergunta: str, modelo: str | None = None) -> tuple[str, str]:
     except Exception as e:  # rede, tempo esgotado
         raise ErroGroq(502, f"Não foi possível falar com a Groq ({type(e).__name__}).")
     return (r.choices[0].message.content or "").strip(), modelo
+
+
+INSTRUCOES_DOCUMENTOS = (
+    "Você é o assistente de dúvidas dos alunos do UniCEUB (CEUB), em Brasília. "
+    "Responda em português do Brasil, de forma curta e clara, usando SOMENTE os "
+    "trechos de documentos oficiais enviados na mensagem. Não use conhecimento "
+    "de fora deles e não invente prazos, números, nomes ou passos. Se os trechos "
+    "não responderem à pergunta, diga que não tem conteúdo suficiente e que o "
+    "aluno confira no Espaço Aluno ou na secretaria. Quando responder, cite o "
+    "documento de onde veio a informação. Você só responde e orienta; nunca diz "
+    "que executou ações no Espaço Aluno."
+)
+
+
+def responder_com_trechos(pergunta: str, trechos: list[dict], modelo: str | None = None) -> tuple[str, str]:
+    """Escreve a resposta a partir dos trechos achados pela busca (FR-12).
+
+    À Groq vão só a pergunta e os trechos públicos (D-007)."""
+    modelo = modelo or modelo_atual()
+    cliente = _cliente()
+    contexto = "\n\n".join(
+        f"[{i}] Documento: {t['documento']}, página {t['pagina']}\n{t['texto']}"
+        for i, t in enumerate(trechos, start=1))
+    try:
+        r = cliente.chat.completions.create(
+            model=modelo,
+            messages=[{"role": "system", "content": INSTRUCOES_DOCUMENTOS},
+                      {"role": "user", "content": f"Trechos dos documentos:\n\n{contexto}\n\nPergunta do aluno: {pergunta}"}],
+            temperature=0.2,
+            max_tokens=700,
+        )
+    except RateLimitError:
+        raise ErroGroq(429, "Limite do plano gratuito da Groq atingido. Tente de novo em instantes.")
+    except APIStatusError as e:
+        raise ErroGroq(502, f"A Groq recusou o pedido (código {e.status_code}).")
+    except Exception as e:
+        raise ErroGroq(502, f"Não foi possível falar com a Groq ({type(e).__name__}).")
+    return (r.choices[0].message.content or "").strip(), modelo

@@ -1,6 +1,6 @@
 # Juntar o fluxo
 
-**Fase:** 3 · Juntar, medir e ensaiar · **Frente:** D · Servidor · **Situação:** não iniciada
+**Fase:** 3 · Juntar, medir e ensaiar · **Frente:** D · Servidor · **Situação:** em andamento (rotas geral e fora do escopo ligadas; falta a rota pessoal, que espera 01-01 e 02-04)
 
 ## O que faz
 
@@ -29,5 +29,13 @@ FR-01, FR-02, FR-10 a FR-13, NFR-02 a NFR-06, NFR-10, D-002, D-003, D-005 e D-00
 ## Como testar
 
 A escrever na entrega.
+
+**Situação em 2026-12-03:** `servidor/fluxo.py` liga classificador, busca e Groq; `servidor/app.py` e a tela usam o fluxo.
+
+- Pergunta geral: busca (modelo pronto, limite 0,86; `BUSCA_MODELO=ajustado` troca pelo ajustado), Groq escreve só com os trechos e a tela mostra documento e página (testado com 2 perguntas: revisão de menção e aproveitamento de estágio).
+- Sem trecho parecido o bastante: "não encontrei conteúdo suficiente", sem chamar a Groq (testado: pergunta sobre bandejão).
+- Fora do escopo: resposta fixa, sem Groq. Faltas e professor: aviso de que a consulta pessoal ainda não está ligada, sem Groq.
+- **Problema:** o `models/classificador.joblib` não existia neste PC, então treinei o TF-IDF (`treinar.py`) só para testar. Ele manda quase toda pergunta sobre documentos para `fora_do_escopo` (confiança baixa). O escolhido na D-010 é o BERTimbau + regressão (`comparar.py`, ~10 min, baixa ~420 MB). Sem ele o fluxo geral quase não é usado.
+- Como testar: `.venv/Scripts/python -m uvicorn servidor.app:app --port 8000`, abrir http://localhost:8000 e perguntar "Qual o prazo para pedir revisão de menção?". Deve responder com a fonte.
 
 Depende de: 01-04, 02-01, 02-03 e 02-04. A tarefa 02-02 pode entrar depois, trocando o índice pelo do modelo ajustado.

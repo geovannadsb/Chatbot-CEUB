@@ -3,9 +3,9 @@
 Subir:  uvicorn servidor.app:app --port 8000   (na raiz do projeto)
 Abrir:  http://localhost:8000
 
-Nesta tarefa a Groq responde sozinha, sem documentos nem Espaço Aluno:
-é a prova de que a ponta que escreve a resposta funciona. O classificador,
-a busca e o leitor entram em 03-01.
+Tarefa 03-01: o classificador decide o tipo, a busca traz os trechos e a Groq
+escreve a resposta (servidor/fluxo.py). A rota pessoal (Espaço Aluno) ainda não
+está ligada. BUSCA_MODELO=ajustado usa o modelo de embeddings ajustado (02-02).
 
 Regras (NFR-05, NFR-10, D-007):
 - a chave vem só da variável de ambiente GROQ_API_KEY;
@@ -21,10 +21,19 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from servidor.groq_cliente import ErroGroq, _chave, responder
+from servidor.fluxo import pre_carregar, responder_pergunta
+from servidor.groq_cliente import ErroGroq, _chave
 
 AQUI = Path(__file__).resolve().parent
 app = FastAPI(title="Chatbot UniCEUB", docs_url=None, redoc_url=None)
+
+
+@app.on_event("startup")
+def carregar_modelos():
+    try:
+        pre_carregar()  # evita a espera longa na primeira pergunta
+    except FileNotFoundError as e:
+        print("Aviso:", e)
 app.mount("/static", StaticFiles(directory=AQUI / "static"), name="static")
 
 
@@ -32,9 +41,18 @@ class Pergunta(BaseModel):
     pergunta: str = Field(min_length=1, max_length=1000)
 
 
+class Fonte(BaseModel):
+    documento: str
+    pagina: int | None
+
+
 class Resposta(BaseModel):
     resposta: str
-    modelo: str
+    tipo: str
+    fontes: list[Fonte]
+    usou_groq: bool
+    modelo: str | None
+    aviso: str
     segundos: float
 
 
@@ -52,9 +70,11 @@ def saude():
 def perguntar(dados: Pergunta):
     inicio = time.perf_counter()
     try:
-        texto, modelo = responder(dados.pergunta.strip())
+        r = responder_pergunta(dados.pergunta.strip())
     except ErroGroq as e:
         # A mensagem de erro nunca contém o texto da pergunta.
         raise HTTPException(status_code=e.status, detail=e.mensagem)
-    return Resposta(resposta=texto, modelo=modelo,
-                    segundos=round(time.perf_counter() - inicio, 2))
+    except FileNotFoundError as e:
+        raise HTTPException(status_code=503, detail=f"Falta um arquivo do servidor: {e.filename or 'modelo'}")
+    r.pop("confianca", None)
+    return Resposta(**r, segundos=round(time.perf_counter() - inicio, 2))
