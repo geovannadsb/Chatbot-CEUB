@@ -16,8 +16,15 @@ Ajusta o modelo de embeddings com pares de pergunta e trecho dos documentos do U
 
 - [x] Os pares de pergunta e trecho foram escritos e cobrem os principais documentos. **670 pares em `documentos/pares_treino.csv`**, sobre 80 dos 137 trechos e todos os 8 documentos. Cada trecho tem várias formas de perguntar: a pergunta base, uma informal, uma só com palavras-chave, uma formal e uma sem acento, minúscula e abreviada ("vc", "pq"). Escritos pelo agente em 2026-12-02; o grupo ainda precisa conferir. Cada par traz uma frase (`confere`) que o trecho precisa conter, e um script conferiu todos. Os 57 trechos sem par são, em sua maioria, organização interna (conselhos, reitoria, patrimônio), formulários em branco e trechos usados só no teste; ficam de fora de propósito. O modelo pronto acerta 52% dos 670 em 1º lugar e 85% entre os 5 primeiros.
 - [x] Os pares de teste foram separados antes do treino e não entram nele. **O teste são as 32 perguntas de `documentos/perguntas_busca.csv`** (22 com resposta); `treinar_embeddings.py` para com erro se alguma delas aparecer no treino. Atenção: treino e teste usam os mesmos trechos (o chatbot sempre busca nos mesmos 137), só as perguntas são diferentes. O teste mede se o modelo aprendeu a achar esses trechos com perguntas novas, não se serve para documentos que nunca viu; isso entra na apresentação como limite.
-- [ ] O treino rodou até o fim em GPU gratuita, e o tempo gasto e a cota usada estão anotados (T-006). Sai em `resultados_treino.json` (`segundos_de_treino`, `gpu`).
-- [ ] Há uma tabela antes e depois do ajuste, com o mesmo conjunto de teste (T-004). Linha de base: 15/22 em 1º, 19/22 entre os 5 (modelo pronto). O script imprime e grava o "depois".
+- [x] O treino rodou até o fim em GPU gratuita (Colab, Tesla T4, 2026-12-03). **32 segundos** de treino, 4 épocas, 670 pares; mais ~2 min de instalação e carga. Cota do Colab: não consumiu aviso de limite. Resultados em `documentos/resultados_treino.json`. A primeira rodada falhou só na exportação ONNX (o transformers 5 não aceita os argumentos posicionais); o script foi corrigido e a segunda rodada deu o mesmo resultado (semente fixa).
+- [x] Há uma tabela antes e depois do ajuste, com o mesmo conjunto de teste (T-004), 22 perguntas com resposta:
+
+| | 1º lugar | entre os 5 primeiros |
+|---|---|---|
+| Modelo pronto | 15/22 (68%) | 19/22 (86%) |
+| Modelo ajustado | 13/22 (59%) | **22/22 (100%)** |
+
+  O ajuste melhorou o "entre os 5" (3 perguntas a mais) e piorou o "1º lugar" (2 a menos). Para o chatbot, que manda vários trechos à Groq, o "entre os 5" é o número que mais importa. A semelhança mudou de escala (com resposta: 0,15 a 0,64; sem resposta: 0,20 a 0,34), então o limite 0,86 não vale mais e precisa ser recalibrado.
 - [ ] O modelo ajustado está salvo e o índice foi gerado de novo com ele (`BUSCA_MODELO=ajustado python documentos/busca.py --construir`), e o limite "sem conteúdo suficiente" foi recalibrado com `avaliar_busca.py`.
 - [x] O script de treino está no repositório, sem chaves nem senhas: `documentos/treinar_embeddings.py` (sentence-transformers, perda MultipleNegativesRankingLoss, 4 épocas, taxa 2e-5, lote 16, semente 42; exporta o modelo para ONNX e confere que o ONNX dá o mesmo vetor). **Ainda não foi rodado**: aqui o PyTorch é bloqueado pelo Windows. A parte de dados e a medição foram testadas com o modelo ONNX e dão os mesmos 15/22 e 19/22 do `avaliar_busca.py`.
 

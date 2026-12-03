@@ -62,7 +62,16 @@ def exportar_onnx(modelo, destino):
     """Exporta o transformer (sem a pooling: a média e a normalização ficam em documentos/busca.py)."""
     import torch
     destino.mkdir(parents=True, exist_ok=True)
-    transf = modelo[0].auto_model.eval().cpu()
+    class Envoltorio(torch.nn.Module):
+        """Chama o transformer só com input_ids e attention_mask (nomeados): o transformers 5 não aceita o jeito posicional no export."""
+        def __init__(self, m):
+            super().__init__()
+            self.m = m
+
+        def forward(self, input_ids, attention_mask):
+            return self.m(input_ids=input_ids, attention_mask=attention_mask, return_dict=False)[0]
+
+    transf = Envoltorio(modelo[0].auto_model.eval().cpu()).eval()
     tok = modelo.tokenizer
     ex = tok(["query: exemplo de pergunta"], return_tensors="pt", padding=True)
     torch.onnx.export(

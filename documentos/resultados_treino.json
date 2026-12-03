@@ -1,0 +1,12 @@
+{
+  "modelo_base": "intfloat/multilingual-e5-small",
+  "pares_treino": 670,
+  "epocas": 4,
+  "taxa": 2e-05,
+  "lote": 16,
+  "segundos_de_treino": 32,
+  "gpu": "Tesla T4",
+  "antes": {"com_resposta": 22, "top1": 15, "top5": 19, "semelhanca_com": [0.845, 0.877, 0.909], "semelhanca_sem": [0.776, 0.829, 0.859]},
+  "depois": {"com_resposta": 22, "top1": 13, "top5": 22, "semelhanca_com": [0.154, 0.465, 0.643], "semelhanca_sem": [0.202, 0.266, 0.343]},
+  "diferenca_onnx_vs_torch": 1.4156103134155273e-07
+}
