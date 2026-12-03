@@ -32,6 +32,9 @@ if os.environ.get("BUSCA_MODELO") == "ajustado":
 # Abaixo deste valor de semelhança (cosseno) a busca diz "não achei nada".
 # Valor escolhido em `documentos/avaliar_busca.py` (motivo em docs/specs/02-01...).
 LIMITE = 0.86
+if os.environ.get("BUSCA_MODELO") == "ajustado":
+    # O ajuste mudou a escala da semelhança: sem resposta vai até 0,343; com resposta, 18 de 22 ficam acima de 0,366.
+    LIMITE = 0.35
 
 
 class Embeddings:

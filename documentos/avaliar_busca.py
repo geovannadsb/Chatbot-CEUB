@@ -57,7 +57,7 @@ def main():
     for l, r in sem:
         print(f"   {'barrada' if r[0]['score'] < a.limite else 'PASSOU '} {r[0]['score']:.3f}  {l['pergunta']}")
     print("\nVARREDURA DO LIMITE (com resposta que passam / sem resposta barradas)")
-    for lim in [0.76, 0.78, 0.80, 0.82, 0.84, 0.86, 0.88, 0.90, 0.92, 0.94]:
+    for lim in ([0.20, 0.25, 0.30, 0.32, 0.34, 0.35, 0.36, 0.38, 0.40, 0.45] if LIMITE < 0.5 else [0.76, 0.78, 0.80, 0.82, 0.84, 0.86, 0.88, 0.90, 0.92, 0.94]):
         print(f"  {lim:.2f}: {sum(1 for s in melhores_com if s >= lim)}/{n} · {sum(1 for s in melhores_sem if s < lim)}/{len(sem)}")
     tempos.sort()
     print(f"\nTEMPO DE BUSCA POR PERGUNTA (CPU, {len(tempos)} perguntas): mediana {1000*tempos[len(tempos)//2]:.0f} ms · máx {1000*tempos[-1]:.0f} ms")

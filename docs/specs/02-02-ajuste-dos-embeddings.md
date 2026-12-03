@@ -1,6 +1,6 @@
 # Ajuste dos embeddings
 
-**Fase:** 2 · Busca, treino e consultas · **Frente:** B · Documentos · **Situação:** em andamento (pares e script prontos; falta rodar o treino no Kaggle ou Colab e a conferência do grupo)
+**Fase:** 2 · Busca, treino e consultas · **Frente:** B · Documentos · **Situação:** feita, falta a conferência dos pares pelo grupo e a decisão de qual modelo usar no chatbot
 
 ## O que faz
 
@@ -25,7 +25,7 @@ Ajusta o modelo de embeddings com pares de pergunta e trecho dos documentos do U
 | Modelo ajustado | 13/22 (59%) | **22/22 (100%)** |
 
   O ajuste melhorou o "entre os 5" (3 perguntas a mais) e piorou o "1º lugar" (2 a menos). Para o chatbot, que manda vários trechos à Groq, o "entre os 5" é o número que mais importa. A semelhança mudou de escala (com resposta: 0,15 a 0,64; sem resposta: 0,20 a 0,34), então o limite 0,86 não vale mais e precisa ser recalibrado.
-- [ ] O modelo ajustado está salvo e o índice foi gerado de novo com ele (`BUSCA_MODELO=ajustado python documentos/busca.py --construir`), e o limite "sem conteúdo suficiente" foi recalibrado com `avaliar_busca.py`.
+- [x] O modelo ajustado está salvo (`models/e5-small-ajustado/onnx/`, local, gitignorado; baixado do Colab em 2026-12-03) e o índice foi gerado de novo com ele (`BUSCA_MODELO=ajustado python documentos/busca.py --construir`, 20 s). Medido no computador, dá o mesmo resultado do Colab (13/22 e 22/22). **O limite "sem conteúdo suficiente" foi recalibrado para 0,35** (só com `BUSCA_MODELO=ajustado`): barra as 10 perguntas sem resposta (a maior chega a 0,343) e deixa passar 18 das 22 com resposta (as 4 que ficam de fora têm semelhança de 0,154 a 0,331). Para comparar: o modelo pronto com limite 0,86 deixa passar 20 das 22 e barra 10 de 10. O limite foi escolhido com as mesmas 32 perguntas do teste, então é otimista.
 - [x] O script de treino está no repositório, sem chaves nem senhas: `documentos/treinar_embeddings.py` (sentence-transformers, perda MultipleNegativesRankingLoss, 4 épocas, taxa 2e-5, lote 16, semente 42; exporta o modelo para ONNX e confere que o ONNX dá o mesmo vetor). **Ainda não foi rodado**: aqui o PyTorch é bloqueado pelo Windows. A parte de dados e a medição foram testadas com o modelo ONNX e dão os mesmos 15/22 e 19/22 do `avaliar_busca.py`.
 
 ## Vem de
