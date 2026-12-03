@@ -4,10 +4,10 @@
 
 ## O que esta função faz
 
-- Faz o login no Espaço Aluno e mantém a sessão só na memória (D-003).
+- Recebe da extensão a sessão do login feito no navegador do aluno e a mantém só na memória (D-012).
 - Lê as páginas a partir do `/Painel` e extrai só os campos necessários (D-007).
 - Detecta sessão expirada e leitura que falhou, sem inventar valor (FR-13).
-- Descobre e anota o que bloqueia o login (captcha, verificação em dois passos) e quanto dura a sessão (T-008).
+- Descobre e anota o que bloqueia o login (captcha, verificação em dois passos) e quanto dura a sessão (T-010).
 
 ## As tarefas desta função
 

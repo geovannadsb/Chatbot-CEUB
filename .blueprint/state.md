@@ -8,7 +8,7 @@ documents_at: docs/
 tasks_at: docs/plan.md
 memory: journal
 observability: journal
-updated: 2026-11-11T23:50:14Z
+updated: 2026-12-02T15:30:00Z
 updated_by: Claude Code
 ---
 
@@ -189,11 +189,17 @@ Apresentação em aula na primeira quinzena de dezembro (data exata ainda não d
 
 Depois de uma análise de viabilidade (4 pessoas, cerca de 2 semanas), o plano completo foi considerado grande demais. Erick decidiu que a v1 é um MVP simples, só para a entrega da disciplina, e que o escopo amplo já mapeado (Docker, servidores e nuvem, BERTimbau e qualquer outra evolução) vai para os próximos passos, depois da v1. Registrado em D-008 e em `docs/next-steps.md`. Os cortes concretos (3 consultas pessoais, classificador simples, sem Docker, 20 perguntas de teste) foram propostos pelo agente e aceitos por Erick; o grupo ainda precisa confirmar.
 
+### architecture · Como entrar no Espaço Aluno (revisão)
+
+Em 2026-11-27, com a apresentação já feita (dito pela Lanna), ela trouxe o teste do professor (`test.py`: cookie de sessão informado na hora, na Sala Online/Moodle) e pediu que o aluno faça o login na página do próprio Espaço Aluno. Adotada a janela de login controlada pelo chatbot (D-011, substitui a D-003). Só contas do grupo.
+
+No mesmo dia, o captcha travou a janela controlada, e a Lanna escolheu a extensão no navegador comum (D-012).
+
 ## Decisions
 
 - D-001 · Serviço de modelo de IA: Groq no plano gratuito · decided
 - D-002 · Documentos públicos por busca (RAG) e treino de embeddings e classificador de pergunta · decided
-- D-003 · Entrada no Espaço Aluno: login com usuário e senha no site do chatbot, sessão e dados descartados · decided
+- D-003 · Entrada no Espaço Aluno: login com usuário e senha no site do chatbot, sessão e dados descartados · replaced by D-011
 - D-004 · O treino (embeddings e classificador) faz parte fixa do projeto · decided
 - D-005 · Hospedagem: no computador de um integrante, em contêiner Docker · decided
 - D-006 · Stack: só Python (FastAPI, sentence-transformers, scikit-learn, FAISS, pdfplumber, requests e BeautifulSoup) · decided
@@ -201,9 +207,14 @@ Depois de uma análise de viabilidade (4 pessoas, cerca de 2 semanas), o plano c
 - D-008 · A v1 é um MVP simples; o escopo amplo vira próximos passos depois da v1 · decided (confirmado em 2026-11-25)
 - D-009 · "Falta agendada" sai do projeto; classificador com 4 tipos · decided
 - D-010 · BERTimbau + regressão volta como classificador da v1 (90% no teste) · decided
+- D-011 · Entrada no Espaço Aluno: janela de login controlada pelo chatbot (Playwright), cookie só na memória · replaced by D-012
+- D-012 · Entrada no Espaço Aluno: extensão no navegador do aluno entrega o cookie de sessão ao chatbot local · decided
 
 ## Open points
 
+- Troca de FAISS por ONNX + numpy na busca (D-006 cita FAISS): o grupo ainda não confirmou. Motivo: o Windows desta máquina bloqueia PyTorch e FAISS.
+- As 32 perguntas de `documentos/perguntas_busca.csv` foram escritas pelo agente e o grupo ainda não as revisou.
+- O limite de semelhança 0,86 da busca é frágil (as faixas se sobrepõem) e foi escolhido nas mesmas perguntas em que foi medido; refazer depois da 02-02.
 - O que a Groq faz com o texto recebido (retenção e uso). À Groq vão só a pergunta e os campos necessários (D-007). Depende de ler a página oficial dela (T-003), antes de usar dados reais.
 - Se os abonos de falta mostram o motivo, o que pode ser dado de saúde. Depende do grupo conferir no Espaço Aluno.
 - Os números de NFR-07, NFR-08 e NFR-09 foram propostos pelo agente e precisam da concordância do grupo.
@@ -213,8 +224,29 @@ Depois de uma análise de viabilidade (4 pessoas, cerca de 2 semanas), o plano c
 
 - Os dados de treino do classificador e dos embeddings (perguntas de exemplo e pares pergunta-trecho) precisam ser escritos pelo grupo; quantos exemplos bastam depende dos documentos que a Lanna enviar.
 - Qual integrante hospeda o site na demonstração, e se a turma acessa só pela tela da demonstração ou também pelo celular (túnel gratuito, ainda não pesquisado). Vai para o plano.
+- Entrada no Espaço Aluno (D-012): o grupo ainda não confirmou; a duração da sessão não foi medida; não se sabe por que os dois primeiros envios da extensão foram recusados.
+- `testar_login.py`, `mapear_pagina.py` e `espaco_aluno/requirements.txt` (Playwright) são da tentativa da D-011; decidir se saem antes do commit.
+- `docs/requirements.md` e `docs/architecture.md` ainda citam falta agendada, Docker ou TF-IDF, mudados por D-008 a D-010.
 
 ## Next question
+
+**Onde paramos (2026-12-02).** Esta entrada vale; as de baixo são anteriores.
+
+- A Lanna pediu para deixar o Espaço Aluno (01-01, 02-04) para depois, porque faltam decisões. O resto andou na frente B, no ramo `frente-b-documentos` (6 commits, sem push).
+- **01-02 feita:** 8 PDFs viraram 137 trechos (`documentos/trechos.jsonl`). Os 4 escaneados passaram por OCR do Windows (o Tesseract não baixou nesta rede) e foram conferidos contra as imagens. A conferência de uma amostra ficou com o Erick.
+- **02-01 feita:** busca com `multilingual-e5-small` em ONNX e numpy. Linha de base: trecho certo em 1º lugar em 68% e entre os 5 primeiros em 86% (22 perguntas, depois de revisar 18); limite 0,86 barra as 10 perguntas sem resposta e deixa passar 20 das 22 com resposta. O limite é frágil (as faixas se sobrepõem em 0,854 a 0,859).
+- **Mudança de rota:** o Controle Inteligente de Aplicativos do Windows bloqueia PyTorch e FAISS neste computador. A busca usa ONNX + numpy em vez de FAISS (D-006 cita FAISS; o grupo confirma). A 02-02 treina no Kaggle/Colab e precisa exportar o modelo ajustado para ONNX.
+- **02-02 em andamento (mesmo dia):** o agente escreveu 670 pares pergunta-trecho (`documentos/pares_treino.csv`, 80 trechos, 5 formulações por pergunta, conferidos por script) e o script de treino `documentos/treinar_embeddings.py` (sentence-transformers, exporta para ONNX). Falta: o grupo conferir os pares; alguém rodar o treino no Kaggle/Colab (passo a passo em `docs/specs/02-02-ajuste-dos-embeddings.md`); refazer o índice e recalibrar o limite 0,86. O script ainda não foi rodado de ponta a ponta, porque o PyTorch é bloqueado aqui.
+- **02-02 rodada (2026-12-03):** treino no Colab (T4, 32 s). Modelo pronto: 15/22 em 1º e 19/22 entre os 5; modelo ajustado: 13/22 em 1º e 22/22 entre os 5. Limite do ajustado: 0,35 (18/22 passam, 10/10 barradas); o do pronto: 0,86 (20/22, 10/10). Resultado misto: o grupo decide qual modelo usa no chatbot (recomendação: o ajustado, porque o chatbot usa vários trechos e a margem do limite é maior; a decisão é do grupo). Modelo em `models/e5-small-ajustado/` (local). Falta o grupo conferir os 670 pares.
+- **Pendente:** o grupo revisa as 22 + 10 perguntas de `documentos/perguntas_busca.csv` (escritas pelo agente; 18 já reescritas como um aluno perguntaria) e os 670 pares de treino. As 32 perguntas ficam só como teste.
+- Nada do Espaço Aluno (D-011, D-012) foi commitado; `state.md` e o diário seguem só neste computador.
+
+**Onde paramos (2026-11-27, 17:02 UTC).** Esta entrada vale; as de baixo são anteriores.
+
+- Apresentação já feita (dito pela Lanna).
+- Tarefa 01-01, em andamento. A extensão (D-012) funcionou: o Espaço Aluno aceitou a sessão no terceiro envio (T-010).
+- Próxima pergunta à Lanna: "Posso adicionar à extensão o botão que mapeia as telas de faltas e professor?" (esqueleto sem os dados, reaproveitando o filtro de `espaco_aluno/mapear_pagina.py`). Depois: as funções de faltas e professor (02-04) e o botão no site (03-01).
+- Nada disso foi commitado nem está no GitHub. `test.py` é o teste do professor (Sala Online), sem chaves.
 
 Em 2026-11-25, mais tarde: a 01-04 está feita no ramo `frente-d-servidor` (modelo openai/gpt-oss-120b; T-001 a T-003 feitos). A frente C espera as perguntas de Erick. As próximas tarefas da frente D (03-01) dependem das frentes A, B e C.
 

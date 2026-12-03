@@ -31,7 +31,7 @@ Todas as decisões do projeto, em um só lugar, a mais nova por último. Uma dec
 - **Riscos aceitos:** a senha passa pelo servidor do grupo; a leitura das páginas pode quebrar se o layout do Espaço Aluno mudar; a área de TI do UniCEUB pode não saber desse acesso (ponto aberto no estado do projeto).
 - **Decidido por:** Lanna, aceitando a recomendação · **Data:** 2026-11-09
 - **Fontes:** o que foi visto no Espaço Aluno com a conta da Lanna (DevTools), registrado em `.blueprint/state.md`. Sem pesquisa externa.
-- **Situação:** decided
+- **Situação:** replaced by D-011
 - **Para testar:** T-008, em `docs/test-plan.md`.
 
 ## D-004 · O treino faz parte fixa do projeto
@@ -121,3 +121,28 @@ Todas as decisões do projeto, em um só lugar, a mais nova por último. Uma dec
 - **Fontes:** `classificador/comparar.py` e os resultados em `docs/specs/02-03-treino-do-classificador.md`.
 - **Situação:** decided
 - **Para testar:** a medição do tempo de partida do servidor com o modelo carregado (T-007), em 03-02.
+
+## D-011 · Entrada no Espaço Aluno por janela de login controlada pelo chatbot
+
+- **Decisão:** o aluno clica em um botão do chatbot, que abre uma janela do navegador controlada pelo programa (Playwright) na página oficial de login do Espaço Aluno. O aluno digita usuário e senha direto na página do CEUB. Depois do login, o programa pega o cookie de sessão, guarda só na memória e o usa nas consultas, uma função por consulta. Nada é gravado (NFR-05, NFR-10).
+- **Motivo:** a Lanna quer que o aluno faça o login na página do próprio Espaço Aluno; a senha não passa pela tela do chatbot. É a mesma ideia do teste do professor (`test.py`, que usa o cookie de sessão na Sala Online), sem copiar o cookie à mão.
+- **Alternativas:** usuário e senha digitados no site do chatbot (D-003, substituída); o aluno copiar o cookie no F12 e informar na hora (como no teste do professor); um link comum para o Espaço Aluno (descartado: o chatbot não consegue ler o login feito em outro site).
+- **Efeito em decisões anteriores:** substitui a D-003. D-006 ganha a biblioteca Playwright (gratuita). D-007 não muda. Só as contas do grupo (NFR-03).
+- **Riscos aceitos:** a janela só abre no computador que roda o chatbot; o Espaço Aluno pode bloquear um navegador controlado por programa; o programa controla a janela, então o código não pode ler nem registrar o que é digitado nela; a TI do UniCEUB pode não saber desse acesso (ponto aberto).
+- **Decidido por:** Lanna, aceitando a recomendação (o grupo ainda não confirmou) · **Data:** 2026-11-27
+- **Fontes:** `test.py` do professor e o que já foi visto no Espaço Aluno. Sem pesquisa externa.
+- **Situação:** replaced by D-012
+- **Para testar:** T-009, em `docs/test-plan.md`.
+
+## D-012 · Entrada no Espaço Aluno por extensão no navegador do aluno
+
+- **Decisão:** o aluno faz o login no Espaço Aluno no próprio Chrome ou Edge, como em qualquer dia. Uma extensão feita pelo grupo, instalada uma vez por computador, pega o cookie de sessão (só `ASP.NET_SessionId`, só de `ea.ceub.br`) quando o aluno clica em "Conectar" e o entrega ao chatbot no mesmo computador (`127.0.0.1`). O servidor guarda o cookie só na memória e o usa nas consultas, só para abrir páginas.
+- **Motivo:** na janela controlada pelo programa (D-011), o captcha se repetiu até travar o login. Com a extensão, o login acontece no navegador comum e o aluno não precisa copiar nada.
+- **Alternativas:** a janela controlada (D-011, substituída); o aluno copiar o cookie no F12, como no teste do professor (sem instalar nada, mas a cada sessão); publicar a extensão numa loja (descartada para um grupo de quatro).
+- **Efeito em decisões anteriores:** substitui a D-011. D-006 passa a ter, além de Python, uma extensão pequena em JavaScript; o Playwright deixa de ser necessário para o login. D-007 não muda. Só as contas do grupo (NFR-03).
+- **Riscos aceitos:** instalação manual por computador, no modo do desenvolvedor; o cookie dá acesso à conta toda, então o código só faz leitura e nunca o grava nem imprime; não serve para alunos de fora do grupo; a TI do UniCEUB pode não saber desse acesso (ponto aberto).
+- **No futuro (se o projeto crescer):** integração autorizada pelo UniCEUB (API oficial com login e consentimento na página dele), no lugar de reaproveitar o cookie.
+- **Decidido por:** Lanna, aceitando a recomendação (o grupo ainda não confirmou) · **Data:** 2026-11-27
+- **Fontes:** T-009 (o que aconteceu com a janela controlada). Sem pesquisa externa.
+- **Situação:** decided
+- **Para testar:** T-010, em `docs/test-plan.md`.

@@ -32,7 +32,7 @@ A lista completa está em `docs/next-steps.md`.
 
 ## Como uma pergunta é respondida
 
-1. O aluno entra com usuário e senha do Espaço Aluno (FR-10, D-003). O servidor guarda a sessão só na memória, ligada àquela conversa.
+1. O aluno faz o login na página oficial do Espaço Aluno, no próprio navegador, e clica em "Conectar" na extensão do grupo (FR-10, D-012). O servidor guarda o cookie de sessão só na memória, ligado àquela conversa.
 2. O aluno envia uma pergunta. O classificador decide o tipo.
 3. **Geral:** a busca acha os trechos mais parecidos nos documentos públicos. O servidor manda à Groq a pergunta e esses trechos. A resposta cita o documento de origem (FR-12). Se nenhum trecho for parecido o bastante, o chatbot diz que não tem conteúdo suficiente (FR-11).
 4. **Pessoal:** o leitor entra no Espaço Aluno a partir do `/Painel`, abre a página da consulta (na v1: faltas, falta agendada e professor; o resto, depois da v1), extrai só os campos necessários e o servidor manda à Groq a pergunta e esses campos (D-007). Se a sessão expirou, o chatbot avisa e pede novo login (FR-13).
@@ -64,7 +64,7 @@ Na memória do servidor ficam, durante a conversa: a sessão do Espaço Aluno e 
 | FR-01, FR-12 | Tela e servidor; resposta com o documento de origem |
 | FR-02 | Busca nos documentos (AI-03) |
 | FR-03 a FR-09 | Leitor do Espaço Aluno, escolhido pelo classificador (AI-02); calendário depende de onde estiver (ponto aberto) |
-| FR-10, FR-13 | Login no site (D-003) e aviso de sessão expirada |
+| FR-10, FR-13 | Extensão (D-012) e aviso de sessão expirada |
 | FR-11, NFR-08 | Classificador (fora do escopo) e limite de semelhança na busca |
 | NFR-01 | Tudo gratuito: Groq gratuita, Kaggle e Colab para treino, computador do grupo para rodar |
 | NFR-02, NFR-03 | Só a sessão de quem fez login; só as contas do grupo |

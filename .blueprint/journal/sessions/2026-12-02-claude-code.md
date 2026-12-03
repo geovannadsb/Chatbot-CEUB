@@ -1,0 +1,44 @@
+# Sessão 2026-12-02 · claude-code
+
+- **Início:** 2026-12-02
+- **Ramo:** frente-b-documentos
+
+## Pedido
+
+Retomar o projeto, ver o estado e atacar as tarefas já decididas. A Lanna deixou o Espaço Aluno para depois (faltam decisões).
+
+## Feito
+
+- Estado lido (`.blueprint/state.md`); o `check.js` do Blueprint falhou com `EISDIR` e a verificação foi feita lendo os arquivos.
+- **01-02 · Documentos em trechos:** `documentos/gerar_trechos.py` gera `documentos/trechos.jsonl` (137 trechos, ~1100 letras, com documento e página). Rodapé, sumário e palavras coladas tratados.
+- **PDFs escaneados:** não existe versão digital achada em fontes oficiais; o Tesseract não baixou (rede bloqueia o servidor de arquivos do GitHub). Usado o OCR nativo do Windows (pt-BR), `documentos/ocr_windows.ps1`. As 10 páginas foram conferidas contra as imagens e corrigidas à mão (símbolos º e §, ordem de linhas) em `documentos/ocr/`.
+- **02-01 · Busca com embeddings prontos:** `documentos/busca.py` e `documentos/avaliar_busca.py`. Linha de base: 15 de 22 em 1º lugar (68%), 19 de 22 entre os 5 (86%); limite 0,86 barra 10 de 10 sem resposta e deixa passar 20 de 22 com resposta; 8 ms por busca. (Primeira versão das perguntas: 14 de 22, 64%.)
+- Dois commits no ramo `frente-b-documentos` (sem push). O trabalho do Espaço Aluno ficou de fora.
+
+## Revisão das perguntas
+
+A Lanna pediu revisão das perguntas 5, 9, 11, 12, 16, 17, 18, 21 e 22 de `documentos/perguntas_busca.csv`. Conferidas contra o texto, as 9 foram reescritas (a 17 estava errada: o prazo de 90 dias para criança de 1 ano vale só para adoção ou guarda judicial; a 16 usava "recursos" de forma ambígua; a 18, 21 e 22 repetiam as palavras do texto ou tinham resposta trivial). O acerto em 1º lugar passou de 64% para 77%, por mudança nas perguntas, não no modelo. Na segunda revisão (a 17 virou pergunta sobre gravidez; 4, 6, 7, 8, 10, 13, 14, 15 e 19 foram reescritas como um aluno perguntaria, sem copiar o texto), a linha de base ficou em 68% em 1º e 86% entre os 5: medida mais honesta.
+
+## Decisões e mudanças
+
+- O Controle Inteligente de Aplicativos do Windows bloqueia as DLLs do PyTorch e do FAISS neste computador. Não foi contornado. A busca usa ONNX (onnxruntime) e numpy. D-006 cita FAISS: o grupo precisa confirmar (pergunta em aberto no estado).
+- A conferência da 01-02 ficou com o Erick.
+
+## 02-02 · Ajuste dos embeddings (começou)
+
+A Lanna pediu para revisar melhor as outras perguntas e seguir para a próxima tarefa. Nove perguntas (4, 6, 7, 8, 10, 13, 14, 15, 19) foram reescritas como um aluno perguntaria; a linha de base caiu para 15/22 em 1º e 19/22 entre os 5. Depois, 97 pares de treino (`documentos/pares_treino.csv`, 53 trechos, todos conferidos por script e sem repetir o teste) e `documentos/treinar_embeddings.py` (treino, antes/depois, exportação ONNX). Medição do script testada contra `avaliar_busca.py` (mesmos 15/22 e 19/22). Treino não rodado: precisa de GPU (Kaggle/Colab). `BUSCA_MODELO=ajustado` escolhe o modelo ajustado na busca.
+
+## 02-02 · Treino rodado (2026-12-03)
+
+Pares expandidos para 670 (5 formulações por pergunta, 80 trechos). Treino no Colab (T4, 32 s) com o script `documentos/treinar_embeddings.py`; a exportação ONNX falhou na 1ª rodada por incompatibilidade com o transformers 5 e foi corrigida. Antes: 15/22 em 1º e 19/22 entre os 5. Depois: 13/22 e 22/22. Modelo baixado do Colab (com permissão da Lanna) para `models/e5-small-ajustado/`; índice refeito; limite novo 0,35. Resultado misto, registrado como está.
+
+## Em aberto
+
+- O grupo revisa as 22 + 10 perguntas de `documentos/perguntas_busca.csv`.
+- A 02-02 falta rodar o treino no Kaggle/Colab, o grupo conferir os 97 pares, refazer o índice e recalibrar o limite.
+- O limite 0,86 é frágil e deve ser refeito depois da 02-02.
+- Estado e diário desta sessão ainda não foram commitados (misturados com as mudanças do Espaço Aluno de 27/11).
+
+## Como testar
+
+Ver "Como testar" em `docs/specs/01-02-documentos-em-trechos.md` e `docs/specs/02-01-busca-com-embeddings-prontos.md`.

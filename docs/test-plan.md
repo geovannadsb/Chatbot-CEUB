@@ -2,7 +2,7 @@
 
 **Projeto:** chatbot-uniceub · **Versão:** 0.2 · **Data:** 2026-11-09
 
-> **Em resumo:** oito itens a verificar: três vêm da decisão D-001 (serviço de modelo de IA), quatro da D-002 (busca nos documentos e treino) e um da D-003 (login no Espaço Aluno). Nenhum foi feito ainda.
+> **Em resumo:** dez itens: três vêm da decisão D-001 (serviço de modelo de IA), quatro da D-002 (busca nos documentos e treino) e um da D-003 (substituído por T-009, da D-011, login no Espaço Aluno). A situação de cada um está na tabela.
 
 ## O que verificar
 
@@ -15,4 +15,6 @@
 | T-005 | O classificador de tipo de pergunta acerta o suficiente, em especial nas perguntas fora do escopo | D-002 | Escrever perguntas de exemplo por tipo (sem dados reais de alunos), separar treino e teste, medir acerto geral e por tipo. A meta de acerto precisa ser combinada pelo grupo | a fazer |
 | T-006 | A cota de GPU gratuita do Kaggle ou do Colab basta para o tempo de treino real | D-002 | Rodar o primeiro treino completo e anotar o tempo gasto e se a sessão caiu | a fazer |
 | T-007 | O modelo de busca e o classificador respondem dentro do limite de 15 segundos (NFR-09) no lugar onde vão rodar (a definir na decisão de hospedagem) | D-002 | Subir os dois modelos nesse lugar e medir o tempo de resposta, incluindo a partida com o modelo carregado | a fazer |
-| T-008 | O servidor consegue entrar no Espaço Aluno com usuário e senha, sem captcha nem verificação em dois passos, e ler as páginas de faltas, falta agendada e professor (v1; notas, horários e calendário ficam para depois da v1, D-008) | D-003 | Com a conta de um integrante do grupo, fazer o login por um script e ler cada página; anotar o que bloqueia e quanto tempo a sessão dura | a fazer |
+| T-008 | O servidor consegue entrar no Espaço Aluno com usuário e senha, sem captcha nem verificação em dois passos, e ler as páginas de faltas, falta agendada e professor (v1; notas, horários e calendário ficam para depois da v1, D-008) | D-003 | Com a conta de um integrante do grupo, fazer o login por um script e ler cada página; anotar o que bloqueia e quanto tempo a sessão dura | substituído por T-009 (D-011) |
+| T-009 | O aluno consegue fazer login no Espaço Aluno em uma janela controlada pelo programa, a sessão continua valendo depois de fechar a janela, e dá para ler faltas e professor | D-011 | Rodar `espaco_aluno/testar_login.py` com a conta de um integrante; anotar o que bloqueia e quanto tempo a sessão dura | em parte, 2026-11-27 (conta da Lanna): o login pela janela chegou ao Painel e a sessão valeu com a janela fechada (cookies `ASP.NET_SessionId` e `__RequestVerificationToken`). Faltam: duração da sessão e leitura de faltas e professor. Segunda tentativa no mesmo dia: o captcha se repetiu muitas vezes e o login travou. A janela controlada não é confiável; a D-011 volta para decisão |
+| T-010 | A extensão pega o cookie depois de um login no navegador comum, e o Espaço Aluno aceita esse cookie vindo do Python | D-012 | Instalar `espaco_aluno/extensao`, rodar `espaco_aluno/testar_extensao.py` e clicar em Conectar, com a conta de um integrante | feito em 2026-11-27 (conta da Lanna): o Espaço Aluno aceitou o cookie enviado pela extensão. Antes, dois envios foram recusados, causa não confirmada |
