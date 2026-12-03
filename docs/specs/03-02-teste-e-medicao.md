@@ -84,3 +84,10 @@ Próximos passos possíveis: retreinar o classificador com mais perguntas de doc
 
 **Segunda medição (mesmo dia, classificador com 179 perguntas de treino, busca ajustada):** honestidade 10/10 (100%), tempo 24/24 em até 15 s (100%). Gerais: 7 certas de 12 respondidas; G10 e G14 não foram respondidas porque a Groq devolveu 429 (limite do plano gratuito, T-001). O classificador ainda barra G04 (menções) como fora do escopo; G10 passou a ser classificada como geral. A precisão das gerais não é comparável com a primeira medição enquanto o limite da Groq barrar perguntas: falta esperar entre perguntas ou repetir em outro momento.
 
+**Terceira medição (mesmo dia, busca ajustada, `--pausa 20` entre perguntas, sem 429):** das 14 gerais, **9 certas (64%)**, 1 errada e 4 não respondidas. Marcação do agente; o grupo confere.
+- Certas: G01, G05, G06, G08, G09, G10, G12, G13 e G14.
+- Errada: G07 (disse "Não" onde o esperado é "Sim, recurso à Coordenação"; os trechos dizem que a decisão da comissão é a última instância administrativa, e a regra do recurso à Coordenação não veio entre os 5 trechos).
+- Não respondidas: G04 (o classificador barrou como fora do escopo), G02, G03 e G11 (o limite da busca barrou, embora a resposta exista nos documentos).
+
+Precisão total (NFR-07, meta 80%): ainda não dá para fechar, porque as 6 perguntas pessoais dependem de 02-04. Se as 6 fossem acertadas, seriam 15 de 20 (75%): abaixo da meta. Para chegar a 80% (16 de 20) falta mais uma pergunta geral certa; os caminhos são rever o limite da busca (G02, G03, G11) e dar ao classificador exemplos de "menções" (G04).
+

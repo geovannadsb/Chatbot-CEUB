@@ -47,6 +47,7 @@ def main() -> int:
     ap.add_argument("--disciplina", default="Inteligência Artificial")
     ap.add_argument("--so", help="tipos separados por vírgula")
     ap.add_argument("--sem-marcar", action="store_true", help="só mede o tempo")
+    ap.add_argument("--pausa", type=float, default=0, help="segundos de espera entre perguntas (limite do plano gratuito da Groq)")
     ap.add_argument("--auto", action="store_true",
                     help="marca sozinho as perguntas de honestidade (certa = admitiu não saber, sem chamar a Groq)")
     a = ap.parse_args()
@@ -60,6 +61,8 @@ def main() -> int:
     resultados = []
     for p in perguntas:
         texto = p["pergunta"].replace("{disciplina}", a.disciplina)
+        if a.pausa and resultados:
+            time.sleep(a.pausa)
         dados, seg, status = perguntar(a.url, texto)
         resposta = dados.get("resposta", "")
         tipo_achado = dados.get("tipo", "?")
