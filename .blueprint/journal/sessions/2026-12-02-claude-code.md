@@ -32,12 +32,28 @@ A Lanna pediu para revisar melhor as outras perguntas e seguir para a próxima t
 
 Pares expandidos para 670 (5 formulações por pergunta, 80 trechos). Treino no Colab (T4, 32 s) com o script `documentos/treinar_embeddings.py`; a exportação ONNX falhou na 1ª rodada por incompatibilidade com o transformers 5 e foi corrigida. Antes: 15/22 em 1º e 19/22 entre os 5. Depois: 13/22 e 22/22. Modelo baixado do Colab (com permissão da Lanna) para `models/e5-small-ajustado/`; índice refeito; limite novo 0,35. Resultado misto, registrado como está.
 
+## 02-02 · Revisão dos pares (2026-12-03)
+
+Revisão pelo agente dos 670 pares: conferida a resposta dentro do trecho em todos, a coerência das 5 formulações de cada grupo e os 31 pares mais difíceis. Reapontadas 5 linhas (reingresso) e removidas 26 quase repetições de perguntas de teste: ficaram 644 pares em 79 trechos. O modelo ajustado em `models/` foi treinado antes da limpeza (670 pares); falta retreinar. Melhorias futuras anotadas em `docs/next-steps.md`.
+
+## 03-01 · Juntar o fluxo (rotas sem Espaço Aluno)
+
+`servidor/fluxo.py` liga classificador, busca e Groq; a tela mostra documento, página e o aviso de IA. Fora do escopo e consulta pessoal respondem sem chamar a Groq (a pessoal avisa que ainda não está ligada). A Groq passou a receber só a pergunta e os trechos, e os marcadores `【1】` são removidos.
+
+## 02-03 · Classificador melhorado
+
+Mais 99 + 20 perguntas de treino escritas pelo agente (documentos, fora do escopo parecidas com geral, menções), só no treino; teste congelado intacto. Resultado: 95% de acerto e 100% de fora do escopo reconhecido (antes 90% e 80%). `comparar.py --so` salva só o BERTimbau + regressão (D-010), em vez do ajustado de 436 MB que a validação cruzada escolheu por uma diferença dentro do ruído.
+
+## 03-02 · Medições do fluxo
+
+`avaliacao/medir.py` ganhou tipo achado, fontes, `--auto` e `--pausa`. Gerais: 6/14 → 7/14 → 9/14 → 11/14 (79%) ao longo das rodadas; honestidade 10/10; tempo 100% em até 15 s. Mudança principal: limite da busca de 0,35 para 0,25, deixando a Groq admitir quando os trechos não respondem. O número é otimista (limite escolhido depois de ver pontuações do teste) e falta testar a honestidade da Groq com mais perguntas sem resposta. O limite do plano gratuito da Groq (429) barrou perguntas sem pausa entre elas.
+
 ## Em aberto
 
 - O grupo revisa as 22 + 10 perguntas de `documentos/perguntas_busca.csv`.
 - A 02-02 falta rodar o treino no Kaggle/Colab, o grupo conferir os 97 pares, refazer o índice e recalibrar o limite.
 - O limite 0,86 é frágil e deve ser refeito depois da 02-02.
-- Estado e diário desta sessão ainda não foram commitados (misturados com as mudanças do Espaço Aluno de 27/11).
+- O Espaço Aluno (`espaco_aluno/`, `test.py`) segue sem commit; é o próximo trabalho. A rota pessoal da 03-01 e a tarefa 02-04 dependem dele.
 
 ## Como testar
 

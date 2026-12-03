@@ -8,7 +8,7 @@ documents_at: docs/
 tasks_at: docs/plan.md
 memory: journal
 observability: journal
-updated: 2026-12-02T15:30:00Z
+updated: 2026-12-03T19:00:00Z
 updated_by: Claude Code
 ---
 
@@ -230,7 +230,16 @@ No mesmo dia, o captcha travou a janela controlada, e a Lanna escolheu a extens�
 
 ## Next question
 
-**Onde paramos (2026-12-02).** Esta entrada vale; as de baixo são anteriores.
+**Onde paramos (2026-12-03, fim do dia).** Esta entrada vale; as de baixo são anteriores. Ramo `frente-b-documentos`, enviado ao GitHub (ec0c218).
+
+- **02-03:** classificador BERTimbau + regressão retreinado com 198 perguntas: 95% de acerto e 100% de fora do escopo no teste congelado (metas atingidas).
+- **03-01 em andamento:** `servidor/fluxo.py` liga classificador, busca e Groq (rotas geral e fora do escopo). Falta a rota pessoal (faltas e professor), que espera 01-01 e 02-04.
+- **03-02, medição parcial:** gerais 11/14 (79%), honestidade 10/10, tempo 100% em até 15 s. Sem as 6 perguntas pessoais a meta de 80% sobre as 20 não fecha (com elas certas, 17/20). Limite da busca do modelo ajustado: 0,25 (a Groq decide quando os trechos não respondem). Número otimista; testar a honestidade da Groq com mais perguntas; o plano gratuito da Groq devolve 429 sem pausa entre perguntas.
+- **02-02:** os 644 pares limpos ainda não foram usados num retreino (o modelo ajustado foi treinado com os 670 antigos).
+- **Próximo:** começar o Espaço Aluno (01-01, depois 02-04 e a rota pessoal de 03-01). `espaco_aluno/`, `test.py` e `.claude/` ainda sem commit; antes, abrir exceção no `.gitignore` para `espaco_aluno/sessao.py` (a regra `sessao*` o esconderia).
+- **Decisões do grupo pendentes:** FAISS → ONNX + numpy (D-006); modelo de busca pronto ou ajustado; revisão das 32 perguntas de busca, dos pares e da amostra de trechos; confirmar a extensão (D-012).
+
+**Onde paramos (2026-12-02).**
 
 - A Lanna pediu para deixar o Espaço Aluno (01-01, 02-04) para depois, porque faltam decisões. O resto andou na frente B, no ramo `frente-b-documentos` (6 commits, sem push).
 - **01-02 feita:** 8 PDFs viraram 137 trechos (`documentos/trechos.jsonl`). Os 4 escaneados passaram por OCR do Windows (o Tesseract não baixou nesta rede) e foram conferidos contra as imagens. A conferência de uma amostra ficou com o Erick.
