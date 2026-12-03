@@ -24,6 +24,7 @@
 | Caminho de processo | Orientação de como abrir um processo, sem abrir (FR-06) | FR-06 |
 | Pergunta mista | Uma pergunta que usa documentos e Espaço Aluno ao mesmo tempo | `docs/ai-features.md` |
 | Teste maior | 40 perguntas nas 8 consultas (NFR-07 completo) | NFR-07 |
+| Melhorar o ajuste dos embeddings | (1) retreinar com os 644 pares limpos e refazer a medição; (2) separar ~30% dos trechos fora do treino, para saber se o modelo aprende ou só decora; (3) incluir exemplos negativos (trechos vizinhos parecidos) para melhorar o 1º lugar; (4) usar perguntas reais de colegas; (5) menos épocas/taxa menor e LoRA; (6) plano B sem treino: busca por significado + por palavras exatas | 02-02, NFR-12 |
 | Mais treino | Mais pares de pergunta e trecho, mais documentos, mais exemplos do classificador | NFR-12 |
 | Alunos de fora do grupo | Antes disso: autorização da área de TI do UniCEUB, LGPD, e provavelmente outro jeito de entrar que não passe a senha pelo servidor do grupo (extensão de navegador ou API oficial) | NFR-03, D-003 |
 | Outros canais | Aplicativo e WhatsApp | `docs/requirements.md` |
