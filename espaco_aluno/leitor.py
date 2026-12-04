@@ -1,0 +1,257 @@
+"""Tarefa 02-04: lê faltas e professor no Espaço Aluno (só leitura, NFR-04).
+
+Uso, com a sessão que a extensão entregou (D-012, D-013):
+
+    from espaco_aluno.leitor import consultar_faltas, consultar_professor
+    consultar_faltas(sessao, "quantas faltas eu tenho em cálculo?")
+    consultar_professor(sessao, "quem dá aula de banco de dados?")
+
+Cada consulta devolve só os campos necessários (D-007): nome da disciplina,
+faltas, limite, percentual e, no caso do professor, o nome dele. Nunca a
+matrícula, o nome do aluno, a menção, o motivo de abonos nem os códigos dos
+endereços.
+
+Regras (NFR-05, NFR-10):
+- a sessão e os dados ficam só na memória: nada é gravado, impresso nem registrado;
+- só abre páginas de ea.ceub.br por HTTPS e só segue links do próprio detalhe da
+  disciplina; nunca o botão da Sala Online (que carrega um token), nem redirecionamento
+  para outro lugar;
+- quando a sessão expirou, levanta SessaoExpirada; quando a página não tem o que se
+  espera (layout mudou), levanta NaoConseguiLer: nunca inventa um valor.
+"""
+
+import re
+import unicodedata
+from dataclasses import dataclass, field
+from urllib.error import HTTPError
+from urllib.parse import urljoin, urlsplit
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+from bs4 import BeautifulSoup
+
+HOST = "ea.ceub.br"
+LISTA = "/Academico/Disciplinas/Painel"
+FORMATO_SESSAO = re.compile(r"[A-Za-z0-9]{16,128}")
+MAXIMO_DE_DETALHES = 3  # disciplinas lidas por pergunta (cada uma é uma página)
+
+
+class SessaoExpirada(Exception):
+    """O Espaço Aluno pediu login de novo: a pessoa precisa entrar outra vez."""
+
+
+class NaoConseguiLer(Exception):
+    """A página não tem o formato esperado (o Espaço Aluno mudou ou a tela é outra)."""
+
+
+# ---------------------------------------------------------------- download
+
+class _SemSeguir(HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None  # cada redirecionamento é conferido em _baixar
+
+
+def _baixar(sessao: str, caminho: str) -> str:
+    """Devolve o HTML de uma página do Espaço Aluno. `caminho` começa com '/'."""
+    if not FORMATO_SESSAO.fullmatch(sessao or ""):
+        raise SessaoExpirada()
+    abridor = build_opener(_SemSeguir)
+    url = f"https://{HOST}{caminho}"
+    for _ in range(4):
+        partes = urlsplit(url)
+        if partes.scheme != "https" or partes.hostname != HOST:
+            raise NaoConseguiLer("o Espaço Aluno mandou para outro endereço")
+        if "loginsso" in partes.path.lower():
+            raise NaoConseguiLer("endereço da Sala Online recusado")
+        pedido = Request(url, headers={"Cookie": f"ASP.NET_SessionId={sessao}",
+                                       "User-Agent": "Mozilla/5.0"})
+        try:
+            with abridor.open(pedido, timeout=30) as r:
+                html = r.read().decode("utf-8", errors="replace")
+        except HTTPError as e:
+            destino = e.headers.get("Location")
+            if e.code in (301, 302, 303, 307) and destino:
+                url = urljoin(url, destino)
+                if "/acesso/login" in urlsplit(url).path.lower():
+                    raise SessaoExpirada()
+                continue
+            raise NaoConseguiLer(f"o Espaço Aluno respondeu {e.code}")
+        except OSError:
+            raise NaoConseguiLer("não consegui falar com o Espaço Aluno")
+        if _pede_login(html):
+            raise SessaoExpirada()
+        return html
+    raise NaoConseguiLer("redirecionamentos demais")
+
+
+def _pede_login(html: str) -> bool:
+    soup = BeautifulSoup(html, "html.parser")
+    return bool(soup.select_one('input[type="password"]')) and not soup.select_one("#side-menu")
+
+
+# ---------------------------------------------------------------- leitura das páginas
+
+@dataclass
+class Disciplina:
+    nome: str
+    faltas: int | None
+    _detalhe: str = field(default="", repr=False)  # caminho com códigos: nunca sai do módulo
+
+
+def _texto(el) -> str:
+    return " ".join(el.get_text(" ").split())
+
+
+def _numero(texto: str) -> int | None:
+    m = re.search(r"\d+", texto)
+    return int(m.group()) if m else None
+
+
+def ler_lista(html: str) -> list[Disciplina]:
+    """Lê a tela /Academico/Disciplinas/Painel: nome e faltas de cada disciplina."""
+    soup = BeautifulSoup(html, "html.parser")
+    linhas = soup.select("table.table-responsive > tbody > tr")
+    if not linhas:
+        raise NaoConseguiLer("a lista de disciplinas não tem o formato esperado")
+    saida = []
+    for tr in linhas:
+        forte = tr.select_one("strong")
+        if not forte:
+            continue
+        titulo = _texto(forte)
+        nome = re.sub(r" - [A-Z0-9]{1,3}$", "", titulo)  # tira o código da turma ("... - AB")
+        # o número de faltas vem em um <small>Faltas: <b>N</b></small>
+        faltas = None
+        for s in tr.select("small"):
+            b = s.find("b")
+            if b and re.match(r"^\s*faltas\s*:", s.get_text(), re.I):
+                faltas = _numero(b.get_text())
+                break
+        detalhe = ""
+        for a in tr.select("a.btn[href]"):
+            href = a["href"]
+            if href.startswith("/Academico?") and "loginsso" not in href.lower():
+                detalhe = href
+                break
+        saida.append(Disciplina(nome=nome, faltas=faltas, _detalhe=detalhe))
+    if not saida:
+        raise NaoConseguiLer("nenhuma disciplina encontrada")
+    return saida
+
+
+def ler_detalhe(html: str) -> dict:
+    """Lê a tela de uma disciplina: professor, faltas e limite. Campos que faltam ficam None."""
+    soup = BeautifulSoup(html, "html.parser")
+    titulo = soup.select_one("h1.text-center")
+    if not titulo:
+        raise NaoConseguiLer("a tela da disciplina não tem o formato esperado")
+    nome = titulo.find("b")
+    prof = titulo.find("small")
+    professor = None
+    if prof:
+        t = _texto(prof)
+        m = re.match(r"^\s*prof(?:essor(?:a)?)?\.?\s+(.+)$", t, re.I)
+        professor = m.group(1).strip() if m else None
+    faltas = None
+    for h in soup.select("h1"):
+        if re.match(r"^\s*faltas\s*:", h.get_text(), re.I) and h.find("b"):
+            faltas = _numero(h.find("b").get_text())
+            break
+    limite_pct = limite_faltas = None
+    for s in soup.select("small"):
+        t = _texto(s)
+        if re.search(r"limite", t, re.I) and re.search(r"faltas", t, re.I):
+            p = re.search(r"(\d+(?:[.,]\d+)?)\s*%", t)
+            n = re.search(r"\((\d+)\s*faltas?\)", t, re.I)
+            if p:
+                limite_pct = float(p.group(1).replace(",", "."))
+            if n:
+                limite_faltas = int(n.group(1))
+            break
+    return {"nome": _texto(nome) if nome else None, "professor": professor, "faltas": faltas,
+            "limite_pct": limite_pct, "limite_faltas": limite_faltas}
+
+
+def _percentual(faltas, limite_pct, limite_faltas):
+    """O medidor de % da página é desenhado por JavaScript e não vem no HTML; calcula-se
+    pelo limite: o limite_pct% da carga equivale a limite_faltas faltas."""
+    if None in (faltas, limite_pct, limite_faltas) or limite_faltas <= 0:
+        return None
+    return round(faltas * limite_pct / limite_faltas, 1)
+
+
+# ---------------------------------------------------------------- achar a disciplina da pergunta
+
+_PARADAS = {"de", "da", "do", "das", "dos", "e", "em", "na", "no", "a", "o", "para", "por", "com",
+            "eu", "meu", "minha", "tenho", "quantas", "quantos", "faltas", "falta", "quem", "da", "aula",
+            "professor", "professora", "prof", "qual", "quais", "que", "me", "ai", "pra", "pro", "dar", "da"}
+
+
+def _normalizar(texto: str) -> str:
+    sem = unicodedata.normalize("NFD", texto.lower())
+    return "".join(c for c in sem if unicodedata.category(c) != "Mn")
+
+
+def _palavras(texto: str) -> set[str]:
+    return {p for p in re.findall(r"[a-z0-9]+", _normalizar(texto)) if len(p) > 2 and p not in _PARADAS}
+
+
+def achar(disciplinas: list[Disciplina], pergunta: str) -> list[Disciplina]:
+    """Disciplinas que a pergunta cita (as de maior coincidência de palavras do nome).
+    Lista vazia se nenhuma foi citada."""
+    quero = _palavras(pergunta)
+    pontos = [(len(_palavras(d.nome) & quero), d) for d in disciplinas]
+    melhor = max((p for p, _ in pontos), default=0)
+    if melhor == 0:
+        return []
+    return [d for p, d in pontos if p == melhor][:MAXIMO_DE_DETALHES]
+
+
+# ---------------------------------------------------------------- consultas
+
+def _detalhe_de(sessao: str, d: Disciplina) -> dict:
+    if not d._detalhe:
+        raise NaoConseguiLer("a disciplina não tem tela de detalhe")
+    return ler_detalhe(_baixar(sessao, d._detalhe))
+
+
+def nomes_das_disciplinas(sessao: str) -> list[str]:
+    return [d.nome for d in ler_lista(_baixar(sessao, LISTA))]
+
+
+def consultar_faltas(sessao: str, pergunta: str = "") -> dict:
+    """Faltas da disciplina citada na pergunta; sem disciplina citada, o resumo de todas.
+
+    Devolve {"disciplinas": [{"disciplina", "faltas", "limite_faltas", "percentual", "restantes"}],
+             "citada": bool}. Só os campos necessários."""
+    todas = ler_lista(_baixar(sessao, LISTA))
+    citadas = achar(todas, pergunta) if pergunta else []
+    if not citadas:
+        return {"citada": False,
+                "disciplinas": [{"disciplina": d.nome, "faltas": d.faltas} for d in todas]}
+    saida = []
+    for d in citadas:
+        det = _detalhe_de(sessao, d)
+        faltas = det["faltas"] if det["faltas"] is not None else d.faltas
+        if faltas is None:
+            raise NaoConseguiLer("não encontrei o número de faltas")
+        lf = det["limite_faltas"]
+        saida.append({"disciplina": d.nome, "faltas": faltas, "limite_faltas": lf,
+                      "percentual": _percentual(faltas, det["limite_pct"], lf),
+                      "restantes": None if lf is None else lf - faltas})
+    return {"citada": True, "disciplinas": saida}
+
+
+def consultar_professor(sessao: str, pergunta: str = "") -> dict:
+    """Professor da disciplina citada. Devolve {"disciplinas": [{"disciplina", "professor"}], "citada": bool}.
+    Sem disciplina citada, devolve só os nomes das disciplinas, para perguntar de qual se trata."""
+    todas = ler_lista(_baixar(sessao, LISTA))
+    citadas = achar(todas, pergunta) if pergunta else []
+    if not citadas:
+        return {"citada": False, "disciplinas": [{"disciplina": d.nome} for d in todas]}
+    saida = []
+    for d in citadas:
+        det = _detalhe_de(sessao, d)
+        if not det["professor"]:
+            raise NaoConseguiLer("não encontrei o nome do professor")
+        saida.append({"disciplina": d.nome, "professor": det["professor"]})
+    return {"citada": True, "disciplinas": saida}

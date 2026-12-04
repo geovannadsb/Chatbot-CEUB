@@ -18,11 +18,12 @@ from sessao import sessao_vale
 ENDERECO = ("127.0.0.1", 8765)
 ESPERA_MAXIMA = 600
 aceita = False
+sessao_aceita = None  # só na memória, para o teste de leitura (testar_leitura.py)
 
 
 class Receptor(BaseHTTPRequestHandler):
     def do_POST(self):
-        global aceita
+        global aceita, sessao_aceita
         # Um site comum não consegue mandar a origem "chrome-extension://".
         if (self.path != "/conectar"
                 or self.headers.get("Host") != "127.0.0.1:8765"
@@ -42,6 +43,7 @@ class Receptor(BaseHTTPRequestHandler):
             return self._responder(502, "Não consegui falar com o Espaço Aluno.")
         if vale:
             aceita = True
+            sessao_aceita = sessao
             print("RESULTADO: o Espaço Aluno aceitou a sessão.")
             return self._responder(200, "Conectado.")
         print("RESULTADO: o Espaço Aluno NÃO aceitou a sessão.")
