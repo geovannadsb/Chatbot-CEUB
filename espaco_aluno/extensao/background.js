@@ -9,7 +9,7 @@ const NOME = "ASP.NET_SessionId";
 // Mostra o estado no ícone (✓ conectado, ! problema, … esperando) e guarda a frase para o popup.
 async function estado(sigla, cor, frase) {
   // Relata a frase ao chatbot (só texto de estado, sem dados da conta), para diagnóstico sem popup.
-  fetch(CHATBOT.replace("/conectar", "/relatorio"), { method: "POST", body: JSON.stringify({ frase: `${new Date().toLocaleTimeString("pt-BR")} · ${frase}` }) }).catch(() => {});
+  fetch(CHATBOT.replace("/conectar", "/relatorio"), { method: "POST", body: JSON.stringify({ frase: `v${chrome.runtime.getManifest().version} · ${new Date().toLocaleTimeString("pt-BR")} · ${frase} · última aba: ${ultimaAba}` }) }).catch(() => {});
   await chrome.storage.session.set({ frase: `${new Date().toLocaleTimeString("pt-BR")} · ${frase}` });
   await chrome.action.setBadgeText({ text: sigla });
   await chrome.action.setBadgeBackgroundColor({ color: cor });
@@ -17,6 +17,7 @@ async function estado(sigla, cor, frase) {
 
 
 let ocupado = false;
+let ultimaAba = "-";  // caminho (sem parâmetros) da última página do Espaço Aluno que carregou
 
 // O "Sair" do Espaço Aluno leva à tela de login, mas o site continua aceitando a sessão antiga (medido:
 // o /Painel abre normalmente depois do Sair). Então o ato de sair é visto pela aba: ao cair na tela de
@@ -122,6 +123,7 @@ chrome.cookies.onChanged.addListener(({ cookie, removed, cause }) => {
 });
 chrome.tabs.onUpdated.addListener(async (_id, info, aba) => {
   if (info.status !== "complete" || !aba.url || !aba.url.startsWith(ESPACO_ALUNO)) return;
+  ultimaAba = new URL(aba.url).pathname;
   if (ehTelaDeSaida(aba.url)) {
     await chrome.storage.session.set({ saiu: true });
     await desconectar();
