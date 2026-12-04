@@ -1,7 +1,7 @@
 """Teste da leitura de faltas e professor com a sua conta (tarefa 02-04). Só leitura.
 
 Rodar na raiz do projeto, com a extensão instalada (versão 0.5):
-    .venv\Scripts\python espaco_aluno/testar_leitura.py
+    .venv/Scripts/python espaco_aluno/testar_leitura.py
 
 1. Espera a extensão entregar a sessão (é só entrar no Espaço Aluno no Edge; 10 minutos).
 2. Lê as faltas de cada disciplina e o professor de cada uma.
@@ -17,7 +17,7 @@ import time
 try:
     import leitor
 except ModuleNotFoundError as e:  # python sem o BeautifulSoup: use o do ambiente do projeto
-    raise SystemExit(f"Falta o módulo {e.name}. Rode com o python do projeto: .venv\Scripts\python espaco_aluno\testar_leitura.py")
+    raise SystemExit(f"Falta o módulo {e.name}. Rode com o python do projeto: .venv/Scripts/python espaco_aluno\testar_leitura.py")
 import testar_extensao as ext
 from http.server import HTTPServer
 
