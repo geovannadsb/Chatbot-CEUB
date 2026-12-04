@@ -9,7 +9,7 @@ const NOME = "ASP.NET_SessionId";
 // Mostra o estado no ícone (✓ conectado, ! problema, … esperando) e guarda a frase para o popup.
 async function estado(sigla, cor, frase) {
   // Relata a frase ao chatbot (só texto de estado, sem dados da conta), para diagnóstico sem popup.
-  fetch(CHATBOT.replace("/conectar", "/relatorio"), { method: "POST", body: JSON.stringify({ frase }) }).catch(() => {});
+  fetch(CHATBOT.replace("/conectar", "/relatorio"), { method: "POST", body: JSON.stringify({ frase: `${new Date().toLocaleTimeString("pt-BR")} · ${frase}` }) }).catch(() => {});
   await chrome.storage.session.set({ frase: `${new Date().toLocaleTimeString("pt-BR")} · ${frase}` });
   await chrome.action.setBadgeText({ text: sigla });
   await chrome.action.setBadgeBackgroundColor({ color: cor });
@@ -31,7 +31,13 @@ async function navegadorLogado() {
     }
     const html = await r.text();  // tela de login sem redirecionamento: tem campo de senha e não tem o menu
     const senha = /type=["']password["']/i.test(html), menu = /side-menu/.test(html);
-    ultimoVisto = `Painel: ${r.type} ${r.status}, campo de senha ${senha ? "sim" : "não"}, menu ${menu ? "sim" : "não"}`;
+    // Segundo sinal: quem está logado costuma ser mandado da tela de login para o painel.
+    let login = "?";
+    try {
+      const l = await fetch(ESPACO_ALUNO + "Sistema/Acesso/Login", { credentials: "include", redirect: "manual", cache: "no-store" });
+      login = `${l.type} ${l.status}`;
+    } catch { /* sem resposta */ }
+    ultimoVisto = `Painel: ${r.type} ${r.status}, campo de senha ${senha ? "sim" : "não"}, menu ${menu ? "sim" : "não"}; tela de login: ${login}`;
     return !(senha && !menu);
   } catch {
     ultimoVisto = "Painel: sem resposta";
