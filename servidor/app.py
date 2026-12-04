@@ -70,6 +70,20 @@ def saude():
     return {"ok": True, "chave_groq": bool(_chave()), "espaco_aluno": conexao.conectado(), "extensao": conexao.relato()}
 
 
+@app.post("/api/desconectar")
+def desconectar():
+    """Botão "Desconectar" da tela: o chatbot esquece a sessão do Espaço Aluno."""
+    conexao.desconectar_manual()
+    return {"ok": True}
+
+
+@app.post("/api/reconectar")
+def reconectar():
+    """A pessoa vai entrar de novo no Espaço Aluno: volta a aceitar a sessão do navegador."""
+    conexao.liberar()
+    return {"ok": True}
+
+
 @app.post("/api/perguntar", response_model=Resposta)
 def perguntar(dados: Pergunta):
     inicio = time.perf_counter()

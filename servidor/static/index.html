@@ -62,7 +62,8 @@
        poderia ver os seus dados.</p>
   </details>
   <p class="ia" id="aviso-sair" hidden><strong>Você está conectado ao Espaço Aluno.</strong>
-     Ao terminar, clique em <strong>Sair</strong> no Espaço Aluno: fechar só a aba não desconecta.</p>
+     Ao terminar, clique em <strong>Desconectar</strong> aqui (e em <strong>Sair</strong> no Espaço Aluno).
+     Fechar só a aba não desconecta. <button class="secundario" id="desconectar" type="button">Desconectar</button></p>
 
   <main id="conversa" aria-live="polite"></main>
 
@@ -109,6 +110,7 @@
     const a = document.createElement("a");
     a.className = "entrar"; a.textContent = "Abrir o Espaço Aluno";
     a.href = "https://ea.ceub.br/"; a.target = "_blank"; a.rel = "noopener";
+    a.addEventListener("click", () => { fetch("/api/reconectar", { method: "POST" }).catch(() => {}); });
     msg.appendChild(document.createElement("br")); msg.appendChild(a);
     let tentativas = 0;
     const espera = setInterval(async () => {
@@ -165,6 +167,13 @@
     if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); form.requestSubmit(); }
   });
   document.getElementById("nova").addEventListener("click", recomecar);
+  document.getElementById("desconectar").addEventListener("click", async () => {
+    try {
+      await fetch("/api/desconectar", { method: "POST" });
+      document.getElementById("aviso-sair").hidden = true;
+      mostrar("Desconectado: não tenho mais acesso à sua conta do Espaço Aluno. Clique também em Sair no Espaço Aluno.", "bot");
+    } catch { mostrar("Não consegui desconectar. Clique em Sair no Espaço Aluno e feche o servidor.", "bot", null, true); }
+  });
   recomecar();
 </script>
 </body>

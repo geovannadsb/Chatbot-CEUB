@@ -11,6 +11,7 @@ sessão nova substitui a anterior. Quando o leitor descobre que a sessão expiro
 apaga, e a extensão entrega de novo no próximo minuto.
 """
 
+import hashlib
 import json
 import sys
 import threading
@@ -37,6 +38,36 @@ def relato() -> str:
 def sessao_atual() -> str | None:
     with _trava:
         return _sessao
+
+
+# Depois de "Desconectar" na tela, a mesma sessão não é aceita de novo (a extensão a reentregaria em
+# 30 s, pois o Espaço Aluno continua válido depois do Sair). Só guardamos a impressão digital dela.
+_bloqueio: str | None = None
+
+
+def _digital(sessao: str) -> str:
+    return hashlib.sha256(sessao.encode()).hexdigest()
+
+
+def desconectar_manual() -> None:
+    """Botão "Desconectar" da tela: esquece a sessão e recusa essa mesma sessão até liberar()."""
+    global _sessao, _bloqueio
+    with _trava:
+        if _sessao:
+            _bloqueio = _digital(_sessao)
+        _sessao = None
+
+
+def liberar() -> None:
+    """A pessoa pediu para entrar de novo: volta a aceitar a sessão do navegador."""
+    global _bloqueio
+    with _trava:
+        _bloqueio = None
+
+
+def bloqueada(sessao: str) -> bool:
+    with _trava:
+        return _bloqueio is not None and _bloqueio == _digital(sessao)
 
 
 def conectado() -> bool:
@@ -111,6 +142,8 @@ class _Receptor(BaseHTTPRequestHandler):
             return self._responder(502, {"mensagem": "Não consegui falar com o Espaço Aluno."})
         if not vale:
             return self._responder(401, {"mensagem": "A sessão não vale. Faça o login de novo."})
+        if bloqueada(sessao):
+            return self._responder(409, {"mensagem": "Você desconectou o chatbot; peça para entrar de novo."})
         guardar(sessao)
         self._responder(200, {"mensagem": "Conectado."})
 

@@ -111,6 +111,15 @@ class Pessoal(unittest.TestCase):
         self.assertTrue(r["resposta"].startswith("Sim"))
         self.assertFalse(r["usou_groq"])
 
+    def test_desconectar_manual_recusa_a_mesma_sessao_ate_liberar(self):
+        conexao.guardar("A" * 24)
+        conexao.desconectar_manual()
+        self.assertFalse(conexao.conectado())
+        self.assertTrue(conexao.bloqueada("A" * 24))
+        self.assertFalse(conexao.bloqueada("B" * 24))  # outra sessão (outra conta) passa
+        conexao.liberar()
+        self.assertFalse(conexao.bloqueada("A" * 24))
+
     def test_sessao_errada_nao_entra(self):
         with mock.patch("servidor.conexao.sessao_vale", return_value=False):
             self.assertFalse(conexao.conectado())
