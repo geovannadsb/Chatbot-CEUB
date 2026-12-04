@@ -15,7 +15,23 @@ async function estado(sigla, cor, frase) {
   await chrome.action.setBadgeBackgroundColor({ color: cor });
 }
 
+
 let ocupado = false;
+
+// O "Sair" do Espaço Aluno leva à tela de login, mas o site continua aceitando a sessão antiga (medido:
+// o /Painel abre normalmente depois do Sair). Então o ato de sair é visto pela aba: ao cair na tela de
+// login ou de logout, marca "saiu", manda o chatbot esquecer a sessão e NÃO entrega de novo até a pessoa
+// entrar outra vez (uma página logada carregar). O marcador fica só na memória do navegador.
+const TELAS_DE_SAIDA = ["/acesso/logout", "/acesso/login"];
+
+async function saiu() {
+  return !!(await chrome.storage.session.get("saiu")).saiu;
+}
+
+function ehTelaDeSaida(url) {
+  const caminho = new URL(url).pathname.toLowerCase();
+  return caminho === "/" || TELAS_DE_SAIDA.some((t) => caminho.includes(t));
+}
 
 // O cookie antigo continua sendo aceito pelo site depois do "Sair", então só ele não prova nada.
 // A prova é o que o navegador vê: abre o /Painel com o login do navegador (só lê o tipo da resposta);
@@ -60,6 +76,10 @@ async function entregar(motivo, forcar = false) {
       await desconectar();
       return await estado("…", "#888888", "esperando você entrar no Espaço Aluno");
     }
+    if (await saiu()) {
+      await desconectar();
+      return await estado("…", "#888888", "você saiu do Espaço Aluno; entre de novo para conectar o chatbot");
+    }
     if ((await navegadorLogado()) === false) {
       await desconectar();
       return await estado("…", "#888888", `você saiu do Espaço Aluno; o chatbot esqueceu a sessão (${ultimoVisto})`);
@@ -100,8 +120,15 @@ chrome.cookies.onChanged.addListener(({ cookie, removed, cause }) => {
   if (removed && cause !== "overwrite" && cookie.name === NOME && cookie.domain.endsWith("ea.ceub.br")) desconectar();
   if (!removed && cookie.name === NOME && cookie.domain.endsWith("ea.ceub.br")) entregar("cookie", true);
 });
-chrome.tabs.onUpdated.addListener((_id, info, aba) => {
-  if (info.status === "complete" && aba.url && aba.url.startsWith(ESPACO_ALUNO)) entregar("página");
+chrome.tabs.onUpdated.addListener(async (_id, info, aba) => {
+  if (info.status !== "complete" || !aba.url || !aba.url.startsWith(ESPACO_ALUNO)) return;
+  if (ehTelaDeSaida(aba.url)) {
+    await chrome.storage.session.set({ saiu: true });
+    await desconectar();
+    return await estado("…", "#888888", "você saiu do Espaço Aluno; o chatbot esqueceu a sessão");
+  }
+  await chrome.storage.session.set({ saiu: false });  // página logada carregou: a pessoa entrou
+  entregar("página");
 });
 chrome.alarms.create("entregar", { periodInMinutes: 0.5 });
 chrome.alarms.onAlarm.addListener((a) => { if (a.name === "entregar") entregar("relógio"); });
