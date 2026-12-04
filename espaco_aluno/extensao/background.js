@@ -18,13 +18,21 @@ let ocupado = false;
 // O cookie antigo continua sendo aceito pelo site depois do "Sair", então só ele não prova nada.
 // A prova é o que o navegador vê: abre o /Painel com o login do navegador (só lê o tipo da resposta);
 // se o site manda para a tela de login, a pessoa saiu. true = logado, false = saiu, null = sem rede.
+let ultimoVisto = "";  // o que a última conferência viu (só tipo, status e dois sim/não; nada da conta)
+
 async function navegadorLogado() {
   try {
     const r = await fetch(ESPACO_ALUNO + "Painel", { credentials: "include", redirect: "manual", cache: "no-store" });
-    if (r.type === "opaqueredirect" || r.status !== 200) return false;
+    if (r.type === "opaqueredirect" || r.status !== 200) {
+      ultimoVisto = `Painel: ${r.type} ${r.status} (mandou para outra tela)`;
+      return false;
+    }
     const html = await r.text();  // tela de login sem redirecionamento: tem campo de senha e não tem o menu
-    return !(/type=["']password["']/i.test(html) && !/side-menu/.test(html));
+    const senha = /type=["']password["']/i.test(html), menu = /side-menu/.test(html);
+    ultimoVisto = `Painel: ${r.type} ${r.status}, campo de senha ${senha ? "sim" : "não"}, menu ${menu ? "sim" : "não"}`;
+    return !(senha && !menu);
   } catch {
+    ultimoVisto = "Painel: sem resposta";
     return null;
   }
 }
@@ -46,14 +54,14 @@ async function entregar(motivo, forcar = false) {
     }
     if ((await navegadorLogado()) === false) {
       await desconectar();
-      return await estado("…", "#888888", "você saiu do Espaço Aluno; o chatbot esqueceu a sessão");
+      return await estado("…", "#888888", `você saiu do Espaço Aluno; o chatbot esqueceu a sessão (${ultimoVisto})`);
     }
     if (!forcar) {
       // O chatbot pode ter sido fechado e aberto de novo: pergunta se ele ainda precisa da sessão.
       try {
         const r = await fetch(CHATBOT.replace("/conectar", "/estado"));
         const { conectado } = await r.json();
-        if (conectado) return await estado("✓", "#2e7d32", "conectado");
+        if (conectado) return await estado("✓", "#2e7d32", `conectado (${ultimoVisto})`);
       } catch {
         return await estado("!", "#c62828", "o chatbot não está aberto neste computador");
       }
@@ -68,7 +76,7 @@ async function entregar(motivo, forcar = false) {
     } catch {
       return await estado("!", "#c62828", "o chatbot não está aberto neste computador");
     }
-    if (resposta.ok) return await estado("✓", "#2e7d32", "conectado");
+    if (resposta.ok) return await estado("✓", "#2e7d32", `conectado (${ultimoVisto})`);
     // 401: a sessão ainda é a de antes do login; tenta de novo na próxima vez.
     await estado("…", "#888888", `o chatbot recusou (${resposta.status}); faça o login e aguarde`);
   } catch (erro) {
