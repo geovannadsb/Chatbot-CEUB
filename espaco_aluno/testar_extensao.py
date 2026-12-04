@@ -49,6 +49,17 @@ class Receptor(BaseHTTPRequestHandler):
         print("RESULTADO: o Espaço Aluno NÃO aceitou a sessão.")
         self._responder(401, "A sessão não vale. Faça o login de novo.")
 
+    def do_GET(self):
+        # A extensão pergunta se o chatbot ainda precisa da sessão (não revela nada além disso).
+        if self.path != "/estado" or self.headers.get("Host") != "127.0.0.1:8765":
+            return self._responder(403, "Pedido recusado.")
+        corpo = json.dumps({"conectado": bool(sessao_aceita)}).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(corpo)))
+        self.end_headers()
+        self.wfile.write(corpo)
+
     def _responder(self, status: int, mensagem: str):
         corpo = json.dumps({"mensagem": mensagem}).encode("utf-8")
         self.send_response(status)
