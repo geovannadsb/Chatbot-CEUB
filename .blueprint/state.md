@@ -231,7 +231,15 @@ No mesmo dia, o captcha travou a janela controlada, e a Lanna escolheu a extens�
 
 ## Next question
 
-**Onde paramos (2026-12-04).** Esta entrada vale; as de baixo são anteriores. Ramo `frente-b-documentos`, enviado ao GitHub (f944b7f).
+**Onde paramos (2026-12-04, fim do dia).** Esta entrada vale; as de baixo são anteriores. Ramo `frente-b-documentos`, enviado ao GitHub.
+
+- **Feito hoje:** D-012 e D-013 confirmadas pela Lanna (botão Desconectar e atalho testados); D-014 (modelo de busca **ajustado** como padrão, decidida pela Lanna, o grupo ainda não confirmou); rota pessoal mais natural (lista todos os professores, diz quem está perto de reprovar).
+- **03-02, medição:** as 6 perguntas pessoais estão certas (6 de 6, conferidas pela Lanna). Com o modelo **pronto** (por engano, antes da D-014) as 14 gerais deram 6 certas, 1 parcial e 7 erradas (precisão 12/20 = 60%), honestidade 10/10, tempo 24/24 em até 15 s. Esse número não vale: com o ajustado a rodada anterior foi 11/14 gerais (17/20 = 85%).
+- **Próximo (amanhã):** subir o servidor sem variável (ajustado padrão), esperar a extensão reconectar (~40 s) e repetir `python avaliacao/medir.py --so geral,fora_do_escopo --auto --sem-marcar --pausa 20` (uns 8 min; não usar o chatbot durante); marcar as gerais, escrever os três números e as limitações no spec 03-02; depois 03-03 (ensaio). Antes do ensaio, confirmar que não há questionário pendente no Espaço Aluno.
+- **Ainda do grupo:** testar a extensão e o leitor com as contas da Sofia, da Geovanna e do Erick (NFR-02); distribuir os arquivos do modelo ajustado (fora do Git); confirmar D-006, D-013, D-014; revisar as 32 perguntas de busca, os pares de treino e a amostra de trechos (Erick); retreinar os embeddings com os 644 pares.
+- **Aberto na extensão:** a detecção automática do Sair funcionou na última rodada (0.15), mas o botão Desconectar é o caminho garantido, pois o site não invalida a sessão no Sair.
+
+**Onde paramos (2026-12-04, meio do dia).** Anterior.
 
 - **01-01 e 02-04 feitas:** `espaco_aluno/leitor.py` lê faltas, limite, percentual e professor com a sessão da extensão; conferido pela Lanna com a conta dela (percentual e todas as disciplinas batem). Achado: o Espaço Aluno redireciona todas as telas ao painel enquanto houver questionário pendente; o leitor avisa (`PendenciaNoEspacoAluno`).
 - **03-01 feita (rota pessoal):** `servidor/conexao.py` (receptor 127.0.0.1:8765) e `servidor/fluxo.py`: a Groq escreve só com os campos necessários (decisão da Lanna, D-007); número trocado pela Groq vira texto fixo; pergunta sobre outra pessoa é recusada; "estou conectada?" responde o estado da conexão. Também corrigi um erro de sintaxe na tela que impedia enviar perguntas.
