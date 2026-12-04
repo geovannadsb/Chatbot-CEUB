@@ -56,6 +56,11 @@ def main() -> int:
     except leitor.SessaoExpirada:
         print("RESULTADO: a sessão expirou. Entre de novo no Espaço Aluno.")
         return 1
+    except leitor.PendenciaNoEspacoAluno:
+        print("RESULTADO: o Espaço Aluno está pedindo para você responder um questionário (Avaliar ou "
+              "Responder depois) e, enquanto isso não for feito, não abre as outras telas. Faça isso no "
+              "Espaço Aluno, no Edge, e rode este teste de novo.")
+        return 1
     except leitor.NaoConseguiLer as e:
         print(f"RESULTADO: não consegui ler ({e}).")
         return 1

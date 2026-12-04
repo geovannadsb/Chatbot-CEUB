@@ -40,3 +40,11 @@ Como a leitura funciona (descoberto em 2026-12-03, no mapa das telas de 01-01):
 - A disciplina da pergunta é achada pelas palavras do nome (sem acento): "faltas em cálculo" acha "Cálculo Diferencial e Integral I". Se o nome tem poucas palavras em comum (por exemplo a sigla "IA" para "Inteligência Artificial"), não acha e o chatbot pergunta de qual disciplina se trata. Se duas disciplinas empatam, a consulta devolve as duas (até 3).
 
 Depende de: 01-01. Se 01-01 mostrar que não dá para entrar no Espaço Aluno, o grupo decide o que fazer com esta tarefa antes de começá-la.
+
+### Descoberta no primeiro teste com conta real (2026-12-03)
+
+- O leitor recebia o painel ("Início") em vez da lista de disciplinas: `302 /Academico/Disciplinas/Painel > 200 /Painel`, também no Chrome, e em **todas** as telas (currículo, grade, calendário). Causa: o painel mostra a janela **"Questionários · 2º Semestre/2026"** (botões "Avaliar" e "Responder depois"), e enquanto ela não é respondida ou adiada o Espaço Aluno redireciona as outras telas para o painel.
+- O leitor agora levanta `PendenciaNoEspacoAluno` nesse caso (reconhece o texto "Responder depois" no HTML do painel), e o servidor pode dizer à pessoa o que fazer. O chatbot **nunca** clica em "Avaliar" nem "Responder depois": só a pessoa resolve, no próprio Espaço Aluno (NFR-04).
+- Consequência para a demonstração: antes de mostrar as consultas pessoais, confira no Espaço Aluno que não há questionário pendente.
+- Antes dessa descoberta, tentei guardar os cookies que o site devolve e repetir o pedido: isso não era a causa, mas ficou (o navegador faz o mesmo).
+

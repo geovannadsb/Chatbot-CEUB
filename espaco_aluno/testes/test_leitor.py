@@ -157,6 +157,13 @@ class Rede(unittest.TestCase):
         self.assertEqual(html, LISTA)
         self.assertEqual(len(chamadas), 2)
 
+    def test_questionario_pendente_vira_aviso_claro(self):
+        painel = ("<html><title>Início</title><div id='side-menu'></div><div class='modal-centro'>Questionários "
+                  "<button>Avaliar</button><button>Responder depois</button></div></html>")
+        leitor._pedir = lambda s, c: (painel, "/Painel")
+        with self.assertRaises(leitor.PendenciaNoEspacoAluno):
+            leitor._baixar(SESSAO, "/Academico/Disciplinas/Painel")
+
     def test_nao_insiste_para_sempre(self):
         chamadas = []
         leitor._pedir = lambda s, c: (chamadas.append(c), ("<html></html>", "/Painel"))[1]

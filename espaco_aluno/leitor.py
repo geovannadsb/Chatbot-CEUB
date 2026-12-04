@@ -40,6 +40,12 @@ class SessaoExpirada(Exception):
     """O Espaço Aluno pediu login de novo: a pessoa precisa entrar outra vez."""
 
 
+class PendenciaNoEspacoAluno(Exception):
+    """O Espaço Aluno exige que a pessoa resolva uma pendência (por exemplo, um questionário de
+    avaliação) antes de abrir as outras telas: ele manda tudo de volta para o painel. Só a pessoa
+    pode resolver isso no próprio site (Avaliar ou Responder depois); o chatbot nunca clica."""
+
+
 class NaoConseguiLer(Exception):
     """A página não tem o formato esperado (o Espaço Aluno mudou ou a tela é outra)."""
 
@@ -116,7 +122,14 @@ def _baixar(sessao: str, caminho: str) -> str:
             raise SessaoExpirada()
         if final.lower() == pedido:
             return html
+    if _tem_pendencia(html):
+        raise PendenciaNoEspacoAluno()
     return html  # quem chamou confere se é a tela certa e explica se não for
+
+
+def _tem_pendencia(html: str) -> bool:
+    """O painel traz uma janela de questionário com os botões "Avaliar" e "Responder depois"."""
+    return bool(re.search(r"Responder\s+depois", html, re.I)) and bool(re.search(r"Question", html, re.I))
 
 
 def _pede_login(html: str) -> bool:
