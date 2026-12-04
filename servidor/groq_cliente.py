@@ -126,3 +126,38 @@ def responder_com_trechos(pergunta: str, trechos: list[dict], modelo: str | None
     except Exception as e:
         raise ErroGroq(502, f"Não foi possível falar com a Groq ({type(e).__name__}).")
     return _limpar(r.choices[0].message.content or ""), modelo
+
+
+INSTRUCOES_DADOS = (
+    "Você é o assistente de dúvidas dos alunos do UniCEUB (CEUB), em Brasília. "
+    "Responda em português do Brasil, de forma curta (até 3 frases), usando SOMENTE os dados do "
+    "aluno enviados na mensagem. Cite o nome da disciplina e os números exatamente como estão nos "
+    "dados; não arredonde, não invente e não calcule outros valores. Não mencione menções, notas, "
+    "horários nem nada que não esteja nos dados. Se os dados não respondem à pergunta, diga em uma "
+    "frase que não tem essa informação e que o aluno confira no Espaço Aluno. Você só informa e "
+    "orienta; nunca diz que executou uma ação no Espaço Aluno."
+)
+
+
+def responder_com_dados(pergunta: str, dados: str, modelo: str | None = None) -> tuple[str, str]:
+    """Escreve a resposta de uma pergunta pessoal (faltas ou professor) a partir dos campos lidos.
+
+    `dados` já vem pronto e mínimo (D-007): disciplina, faltas, limite, percentual e, se for o caso,
+    o professor. Nunca matrícula, menção, motivo de abono nem cookie."""
+    modelo = modelo or modelo_atual()
+    cliente = _cliente()
+    try:
+        r = cliente.chat.completions.create(
+            model=modelo,
+            messages=[{"role": "system", "content": INSTRUCOES_DADOS},
+                      {"role": "user", "content": f"Dados do aluno (do Espaço Aluno):\n{dados}\n\nPergunta do aluno: {pergunta}"}],
+            temperature=0.1,
+            max_tokens=400,
+        )
+    except RateLimitError:
+        raise ErroGroq(429, "Limite do plano gratuito da Groq atingido. Tente de novo em instantes.")
+    except APIStatusError as e:
+        raise ErroGroq(502, f"A Groq recusou o pedido (código {e.status_code}).")
+    except Exception as e:
+        raise ErroGroq(502, f"Não foi possível falar com a Groq ({type(e).__name__}).")
+    return _limpar(r.choices[0].message.content or ""), modelo

@@ -21,6 +21,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from servidor import conexao
 from servidor.fluxo import pre_carregar, responder_pergunta
 from servidor.groq_cliente import ErroGroq, _chave
 
@@ -30,6 +31,8 @@ app = FastAPI(title="Chatbot UniCEUB", docs_url=None, redoc_url=None)
 
 @app.on_event("startup")
 def carregar_modelos():
+    if not conexao.iniciar():
+        print("Aviso: a porta 8765 está em uso (teste da extensão aberto?); o Espaço Aluno não vai conectar.")
     try:
         pre_carregar()  # evita a espera longa na primeira pergunta
     except FileNotFoundError as e:
@@ -63,7 +66,7 @@ def tela():
 
 @app.get("/api/saude")
 def saude():
-    return {"ok": True, "chave_groq": bool(_chave())}
+    return {"ok": True, "chave_groq": bool(_chave()), "espaco_aluno": conexao.conectado()}
 
 
 @app.post("/api/perguntar", response_model=Resposta)

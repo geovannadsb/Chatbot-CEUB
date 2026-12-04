@@ -39,3 +39,18 @@ A escrever na entrega.
 - Como testar: `.venv/Scripts/python -m uvicorn servidor.app:app --port 8000`, abrir http://localhost:8000 e perguntar "Qual o prazo para pedir revisão de menção?". Deve responder com a fonte.
 
 Depende de: 01-04, 02-01, 02-03 e 02-04. A tarefa 02-02 pode entrar depois, trocando o índice pelo do modelo ajustado.
+
+## Rota pessoal ligada (2026-12-03)
+
+Decisão da Lanna (2026-12-03): a **Groq escreve** a resposta das perguntas pessoais, só com os campos necessários (D-007). Texto fixo ficou como reserva.
+
+- `servidor/conexao.py`: receptor em 127.0.0.1:8765 (`GET /estado`, `POST /conectar`) que guarda a sessão só na memória; sobe junto com o servidor.
+- `servidor/fluxo.py` (`_responder_pessoal`): sem sessão → pede para conectar; pergunta sobre outra pessoa (colega, ele/ela...) → recusa sem ler nada; sessão expirada → esquece a sessão e avisa; questionário pendente → avisa; falha de leitura → "não consegui ler".
+- A Groq recebe só disciplina, faltas, limite, percentual, restantes (faltas) ou disciplina e professor (professor). Se ela trocar um número ou o nome, a resposta vira o texto fixo com os dados lidos.
+- Testes sem rede: `.venv/Scripts/python -m unittest discover -s servidor/testes -v` (8 testes) e `-s espaco_aluno/testes` (25).
+
+### Como testar com a conta real
+1. `.venv/Scripts/python -m uvicorn servidor.app:app` (extensão 0.5 no Edge, Espaço Aluno aberto e sem questionário pendente).
+2. Abra http://localhost:8000, espere ~30 s e pergunte "quantas faltas tenho em <disciplina>?" e "quem é o professor de <disciplina>?". Deve vir a resposta com os números da tela.
+3. Pergunte "quantas faltas minha colega tem?": deve recusar.
+
