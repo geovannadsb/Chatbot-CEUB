@@ -10,7 +10,7 @@ const NOME = "ASP.NET_SessionId";
 async function estado(sigla, cor, frase) {
   // Relata a frase ao chatbot (só texto de estado, sem dados da conta), para diagnóstico sem popup.
   const { historico = [] } = await chrome.storage.session.get("historico");
-  fetch(CHATBOT.replace("/conectar", "/relatorio"), { method: "POST", body: JSON.stringify({ frase: `v${chrome.runtime.getManifest().version} · ${new Date().toLocaleTimeString("pt-BR")} · ${frase} · abas: ${historico.join(" | ") || "nenhum evento"}` }) }).catch(() => {});
+  fetch(CHATBOT.replace("/conectar", "/relatorio"), { method: "POST", body: JSON.stringify({ frase: `v${chrome.runtime.getManifest().version} · ${new Date().toLocaleTimeString("pt-BR")} · ${frase} · abas abertas: ${ultimasAbas} · eventos: ${historico.join(" | ") || "nenhum"}` }) }).catch(() => {});
   await chrome.storage.session.set({ frase: `${new Date().toLocaleTimeString("pt-BR")} · ${frase}` });
   await chrome.action.setBadgeText({ text: sigla });
   await chrome.action.setBadgeBackgroundColor({ color: cor });
@@ -18,6 +18,7 @@ async function estado(sigla, cor, frase) {
 
 
 let ocupado = false;
+let ultimasAbas = "-";
 
 // Histórico curto de eventos de aba do Espaço Aluno (hora, estado, caminho sem parâmetros), só para diagnóstico.
 async function anotar(texto) {
@@ -34,6 +35,16 @@ const TELAS_DE_SAIDA = ["/acesso/logout", "/acesso/login"];
 
 async function saiu() {
   return !!(await chrome.storage.session.get("saiu")).saiu;
+}
+
+// Olha as abas abertas do Espaço Aluno (só o caminho, sem parâmetros). Não depende de eventos.
+async function abasEspacoAluno() {
+  try {
+    const abas = await chrome.tabs.query({ url: "https://ea.ceub.br/*" });
+    return abas.filter((a) => a.url).map((a) => new URL(a.url).pathname);
+  } catch {
+    return null;
+  }
 }
 
 function ehTelaDeSaida(url) {
@@ -83,6 +94,15 @@ async function entregar(motivo, forcar = false) {
     if (!cookie) {
       await desconectar();
       return await estado("…", "#888888", "esperando você entrar no Espaço Aluno");
+    }
+    // Quem está na tela de login/logout saiu; quem está numa página logada entrou.
+    const caminhos = await abasEspacoAluno();
+    if (caminhos && caminhos.length) {
+      const logadas = caminhos.filter((c) => !ehTelaDeSaida("https://ea.ceub.br" + c));
+      await chrome.storage.session.set({ saiu: logadas.length === 0 });
+      ultimasAbas = `${caminhos.length} aba(s): ${caminhos.join(" ")}`;
+    } else {
+      ultimasAbas = caminhos ? "nenhuma aba do Espaço Aluno" : "sem acesso às abas";
     }
     if (await saiu()) {
       await desconectar();
