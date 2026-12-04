@@ -8,7 +8,7 @@ documents_at: docs/
 tasks_at: docs/plan.md
 memory: journal
 observability: journal
-updated: 2026-12-03T19:00:00Z
+updated: 2026-12-04T03:00:00Z
 updated_by: Claude Code
 ---
 
@@ -231,7 +231,15 @@ No mesmo dia, o captcha travou a janela controlada, e a Lanna escolheu a extens�
 
 ## Next question
 
-**Onde paramos (2026-12-03, fim do dia).** Esta entrada vale; as de baixo são anteriores. Ramo `frente-b-documentos`, enviado ao GitHub (ec0c218).
+**Onde paramos (2026-12-04).** Esta entrada vale; as de baixo são anteriores. Ramo `frente-b-documentos`, enviado ao GitHub (f944b7f).
+
+- **01-01 e 02-04 feitas:** `espaco_aluno/leitor.py` lê faltas, limite, percentual e professor com a sessão da extensão; conferido pela Lanna com a conta dela (percentual e todas as disciplinas batem). Achado: o Espaço Aluno redireciona todas as telas ao painel enquanto houver questionário pendente; o leitor avisa (`PendenciaNoEspacoAluno`).
+- **03-01 feita (rota pessoal):** `servidor/conexao.py` (receptor 127.0.0.1:8765) e `servidor/fluxo.py`: a Groq escreve só com os campos necessários (decisão da Lanna, D-007); número trocado pela Groq vira texto fixo; pergunta sobre outra pessoa é recusada; "estou conectada?" responde o estado da conexão. Também corrigi um erro de sintaxe na tela que impedia enviar perguntas.
+- **D-013, em aberto:** o Sair do Espaço Aluno **não invalida a sessão no servidor** (medido: `/Painel` continua abrindo). A extensão (0.15) não conseguiu perceber o Sair: o Edge não entregou eventos de aba nem rodou o script da página. Solução entregue: botão **Desconectar** na tela do chatbot (apaga a sessão e recusa a mesma até entrar de novo). A 0.15 relata em `/api/saude` as abas que enxerga; ainda não testei o Sair com ela nem o botão Desconectar no navegador.
+- **Próximo:** testar o botão Desconectar e a 0.15; decidir o que fazer com a detecção automática do Sair; medir as 6 perguntas pessoais (03-02) e ensaiar (03-03); testar com as 4 contas (NFR-02).
+- **Decisões do grupo pendentes:** as mesmas de antes, mais confirmar D-013 (inclusive o botão Desconectar).
+
+**Onde paramos (2026-12-03, fim do dia).** Anterior. Ramo `frente-b-documentos`, enviado ao GitHub (ec0c218).
 
 - **02-03:** classificador BERTimbau + regressão retreinado com 198 perguntas: 95% de acerto e 100% de fora do escopo no teste congelado (metas atingidas).
 - **03-01 em andamento:** `servidor/fluxo.py` liga classificador, busca e Groq (rotas geral e fora do escopo). Falta a rota pessoal (faltas e professor), que espera 01-01 e 02-04.
