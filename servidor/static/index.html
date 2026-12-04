@@ -116,12 +116,10 @@
       if (!r.ok) mostrar(dados.detail || "Erro ao responder.", "bot", null, true);
       else {
         const fontes = dados.fontes.length
-          ? "Fontes: " + dados.fontes.map(f => `${f.documento}${f.pagina ? ", pág. " + f.pagina : ""}`).join("; ") + "
-"
+          ? "Fontes: " + dados.fontes.map(f => `${f.documento}${f.pagina ? ", pág. " + f.pagina : ""}`).join("; ") + "\n"
           : "";
         const tempo = `${dados.segundos.toLocaleString("pt-BR")} s`;
-        mostrar(dados.resposta, "bot", `${fontes}${dados.aviso}
-${dados.modelo ? dados.modelo + " · " : ""}${tempo}`);
+        mostrar(dados.resposta, "bot", `${fontes}${dados.aviso}\n${dados.modelo ? dados.modelo + " · " : ""}${tempo}`);
       }
     } catch {
       espera.remove();
