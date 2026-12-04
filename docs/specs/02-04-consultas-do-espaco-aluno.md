@@ -48,3 +48,5 @@ Depende de: 01-01. Se 01-01 mostrar que não dá para entrar no Espaço Aluno, o
 - Consequência para a demonstração: antes de mostrar as consultas pessoais, confira no Espaço Aluno que não há questionário pendente.
 - Antes dessa descoberta, tentei guardar os cookies que o site devolve e repetir o pedido: isso não era a causa, mas ficou (o navegador faz o mesmo).
 
+**Teste com conta real (2026-12-03, Lanna):** depois de resolver o questionário pendente no Espaço Aluno, `testar_leitura.py` leu as disciplinas, as faltas e o professor ("deu certo", dito pela Lanna). Ainda **não confirmado**: se o percentual calculado bate com o medidor "Faltas %" da tela (suposição sobre o número entre parênteses do limite) e se o professor e as faltas de todas as disciplinas conferem. Só foi testada a conta da Lanna; faltam as outras três contas do grupo (NFR-02).
+
