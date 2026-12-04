@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Chatbot UniCEUB - conectar ao Espaço Aluno",
-  "version": "0.12",
+  "version": "0.13",
   "description": "Entrega ao chatbot, neste computador, a sessão do Espaço Aluno (sozinha, ao entrar). O botão Mapear mostra só o esqueleto de uma tela, sem os dados.",
   "permissions": [
     "cookies",
