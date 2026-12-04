@@ -15,6 +15,20 @@ async function estado(sigla, cor, frase) {
 
 let ocupado = false;
 
+// O cookie antigo continua sendo aceito pelo site depois do "Sair", então só ele não prova nada.
+// A prova é o que o navegador vê: abre o /Painel com o login do navegador (só lê o tipo da resposta);
+// se o site manda para a tela de login, a pessoa saiu. true = logado, false = saiu, null = sem rede.
+async function navegadorLogado() {
+  try {
+    const r = await fetch(ESPACO_ALUNO + "Painel", { credentials: "include", redirect: "manual", cache: "no-store" });
+    if (r.type === "opaqueredirect" || r.status !== 200) return false;
+    const html = await r.text();  // tela de login sem redirecionamento: tem campo de senha e não tem o menu
+    return !(/type=["']password["']/i.test(html) && !/side-menu/.test(html));
+  } catch {
+    return null;
+  }
+}
+
 // Opção A (D-013): quando o login some (Sair ou navegador fechado), o chatbot esquece a sessão.
 async function desconectar() {
   try { await fetch(DESCONECTAR, { method: "POST" }); } catch { /* chatbot fechado: nada a esquecer */ }
@@ -29,6 +43,10 @@ async function entregar(motivo, forcar = false) {
     if (!cookie) {
       await desconectar();
       return await estado("…", "#888888", "esperando você entrar no Espaço Aluno");
+    }
+    if ((await navegadorLogado()) === false) {
+      await desconectar();
+      return await estado("…", "#888888", "você saiu do Espaço Aluno; o chatbot esqueceu a sessão");
     }
     if (!forcar) {
       // O chatbot pode ter sido fechado e aberto de novo: pergunta se ele ainda precisa da sessão.
