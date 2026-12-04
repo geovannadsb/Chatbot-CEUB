@@ -89,6 +89,35 @@ def _barrada(tipo: str, pergunta: str) -> str | None:
     return None
 
 
+_STATUS = re.compile(r"\b(conectad[oa]s?|logad[oa]s?|conexao)\b")
+_STATUS_ALVO = re.compile(r"\b(espaco|aluno|ea|voce|vc|chatbot|bot|sessao)\b")
+
+
+def _pergunta_de_status(pergunta: str) -> bool:
+    """"Estou conectada no Espaço Aluno?": é sobre a conexão, não sobre faltas ou professor."""
+    t = _sem_acento(pergunta)
+    return bool(_STATUS.search(t) and _STATUS_ALVO.search(t))
+
+
+def _responder_status(base: dict) -> dict:
+    """Diz se há uma sessão do Espaço Aluno e se o site ainda a aceita. Sem Groq, sem ler dados."""
+    from espaco_aluno.sessao import sessao_vale
+    base = {**base, "tipo": "status"}
+    sessao = conexao.sessao_atual()
+    if not sessao:
+        return {**base, "resposta": "Não, ainda não estou conectado ao Espaço Aluno. " + MSG_CONECTAR, "acao": "entrar"}
+    try:
+        vale = sessao_vale(sessao)
+    except OSError:
+        return {**base, "resposta": "Tenho uma sessão guardada, mas não consegui confirmar agora com o Espaço Aluno. "
+                                    "Tente de novo em instantes."}
+    if not vale:
+        conexao.esquecer()
+        return {**base, "resposta": "Não: a sessão que eu tinha não vale mais. " + MSG_EXPIROU, "acao": "entrar"}
+    return {**base, "resposta": "Sim, estou conectado ao Espaço Aluno com o seu login. Ao terminar, clique em "
+                                "**Sair** no Espaço Aluno: fechar só a aba não desconecta."}
+
+
 def _descrever(tipo: str, dados: dict) -> str:
     """Os campos que vão à Groq (D-007): só estes, um por linha."""
     linhas = []
@@ -166,6 +195,9 @@ def responder_pergunta(pergunta: str) -> dict:
     """Devolve {resposta, tipo, fontes, usou_groq, modelo, aviso}."""
     from classificador.classificar import classificar
     tipo, confianca = classificar(pergunta)
+    if _pergunta_de_status(pergunta):
+        return _responder_status({"tipo": tipo, "confianca": round(confianca, 2), "fontes": [],
+                                  "usou_groq": False, "modelo": None, "aviso": AVISO, "acao": None})
     base = {"tipo": tipo, "confianca": round(confianca, 2), "fontes": [], "usou_groq": False,
             "modelo": None, "aviso": AVISO, "acao": None}
 

@@ -86,6 +86,31 @@ class Pessoal(unittest.TestCase):
         urllib.request.urlopen(pedido("chrome-extension://abc"))
         self.assertFalse(conexao.conectado())
 
+    def test_pergunta_de_status_nao_vira_pergunta_de_faltas(self):
+        for p in ("eu estou conectada no espaço aluno?", "to logado no espaco aluno?", "vc esta conectado?"):
+            self.assertTrue(fluxo._pergunta_de_status(p), p)
+        for p in ("quantas faltas eu tenho?", "quem é o professor de cálculo?", "qual o prazo de matrícula?"):
+            self.assertFalse(fluxo._pergunta_de_status(p), p)
+
+    def test_status_sem_sessao_diz_que_nao_e_oferece_entrar(self):
+        r = fluxo._responder_status(dict(BASE))
+        self.assertTrue(r["resposta"].startswith("Não"))
+        self.assertEqual(r["acao"], "entrar")
+
+    def test_status_com_sessao_que_o_site_recusa_esquece(self):
+        conexao.guardar("A" * 24)
+        with mock.patch("espaco_aluno.sessao.sessao_vale", return_value=False):
+            r = fluxo._responder_status(dict(BASE))
+        self.assertTrue(r["resposta"].startswith("Não"))
+        self.assertFalse(conexao.conectado())
+
+    def test_status_com_sessao_valida(self):
+        conexao.guardar("A" * 24)
+        with mock.patch("espaco_aluno.sessao.sessao_vale", return_value=True):
+            r = fluxo._responder_status(dict(BASE))
+        self.assertTrue(r["resposta"].startswith("Sim"))
+        self.assertFalse(r["usou_groq"])
+
     def test_sessao_errada_nao_entra(self):
         with mock.patch("servidor.conexao.sessao_vale", return_value=False):
             self.assertFalse(conexao.conectado())
