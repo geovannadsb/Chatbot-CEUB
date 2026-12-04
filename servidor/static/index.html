@@ -35,6 +35,7 @@
   .voce { background: var(--marca); color: var(--marca-texto); align-self: flex-end; border-bottom-right-radius: 4px; }
   .meta { display: block; white-space: pre-line; margin-top: 6px; font-size: .75rem; color: var(--suave); }
   .erro { color: var(--erro); }
+  [hidden] { display: none !important; }
   .entrar { display: inline-block; margin-top: 8px; padding: 6px 12px; border-radius: 8px; background: #1a56db; color: #fff; text-decoration: none; font-size: .9rem; }
   form { position: sticky; bottom: 0; background: var(--fundo); display: flex; gap: 8px; padding: 12px 0 16px; border-top: 1px solid var(--borda); }
   textarea { flex: 1; resize: none; font: inherit; color: var(--texto); background: var(--cartao); border: 1px solid var(--borda); border-radius: 8px; padding: 10px; min-height: 44px; max-height: 160px; }
@@ -56,7 +57,12 @@
     <p>Esta conversa não é guardada: ao fechar a página ou clicar em "Nova conversa", tudo é apagado.
        Sua pergunta é enviada ao serviço de IA Groq para escrever a resposta. Não digite senhas,
        números de documentos ou dados de outras pessoas.</p>
+    <p><strong>Espaço Aluno:</strong> ao terminar, clique em <strong>Sair</strong> no Espaço Aluno.
+       Fechar só a aba não desconecta o chatbot da sua conta, e quem usar este computador depois
+       poderia ver os seus dados.</p>
   </details>
+  <p class="ia" id="aviso-sair" hidden><strong>Você está conectado ao Espaço Aluno.</strong>
+     Ao terminar, clique em <strong>Sair</strong> no Espaço Aluno: fechar só a aba não desconecta.</p>
 
   <main id="conversa" aria-live="polite"></main>
 
@@ -109,11 +115,20 @@
       tentativas += 1;
       try {
         const s = await (await fetch("/api/saude")).json();
-        if (s.espaco_aluno) { clearInterval(espera); mostrar("Conectado ao Espaço Aluno. Pode repetir a sua pergunta.", "bot"); }
+        if (s.espaco_aluno) { clearInterval(espera); mostrar("Conectado ao Espaço Aluno. Pode repetir a sua pergunta. Ao terminar, clique em **Sair** no Espaço Aluno: fechar só a aba não desconecta.", "bot"); }
       } catch { /* servidor fora: tenta de novo */ }
       if (tentativas >= 90) clearInterval(espera);  // desiste depois de ~3 minutos
     }, 2000);
   }
+
+  // Aviso fixo para sair do Espaço Aluno, enquanto o chatbot estiver conectado à conta.
+  async function mostrarAvisoSair() {
+    try {
+      const s = await (await fetch("/api/saude")).json();
+      document.getElementById("aviso-sair").hidden = !s.espaco_aluno;
+    } catch { /* servidor fora: mantém como está */ }
+  }
+  mostrarAvisoSair(); setInterval(mostrarAvisoSair, 5000);
 
   function recomecar() { conversa.replaceChildren(); mostrar(SAUDACAO, "bot"); campo.focus(); }
 

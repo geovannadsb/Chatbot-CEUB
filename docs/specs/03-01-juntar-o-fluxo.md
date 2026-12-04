@@ -59,4 +59,5 @@ Decisão da Lanna (2026-12-03): a **Groq escreve** a resposta das perguntas pess
 - Sem sessão (ou sessão expirada), a pergunta pessoal volta com `acao: "entrar"`: a tela mostra o botão "Abrir o Espaço Aluno" e, quando a extensão entrega a sessão, escreve "Conectado ao Espaço Aluno. Pode repetir a sua pergunta." (consulta `/api/saude` a cada 2 s, por até 3 minutos).
 - O receptor recusa subir se a porta 8765 já estiver em uso (antes, no Windows, dois servidores podiam dividir a porta sem aviso).
 - Como testar: recarregue a extensão no Edge (agora 0.6), suba o servidor, pergunte faltas (funciona), clique em "Sair" no Espaço Aluno, pergunte de novo: deve pedir o login com o botão; entre e a tela avisa que conectou.
+- **Aviso ao usuário (pedido da Lanna):** como fechar só a aba não desconecta, e entrar com outra conta no mesmo computador pode misturar dados, o aviso "clique em **Sair** no Espaço Aluno" aparece (1) na mensagem que pede o login, (2) na mensagem "Conectado", (3) no aviso de privacidade e (4) numa linha fixa na tela enquanto o chatbot estiver conectado.
 

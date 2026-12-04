@@ -39,7 +39,9 @@ MSG_SEM_CONTEUDO = "Não encontrei conteúdo suficiente nos documentos públicos
 MSG_FORA = ("Essa pergunta está fora do que eu consigo responder: eu só ajudo com regras e documentos "
             "públicos do UniCEUB. " + ONDE_PROCURAR)
 MSG_CONECTAR = ("Para responder sobre os seus dados, preciso que você entre no Espaço Aluno. "
-                "Clique no botão abaixo, faça o seu login lá e volte aqui: eu aviso quando estiver conectado.")
+                "Clique no botão abaixo, faça o seu login lá e volte aqui: eu aviso quando estiver conectado. "
+                "Quando terminar, clique em **Sair** no Espaço Aluno: fechar só a aba não desconecta o "
+                "chatbot da sua conta, e isso atrapalha quem for entrar com outra conta neste computador.")
 MSG_EXPIROU = "A sua sessão do Espaço Aluno expirou. Entre de novo no Espaço Aluno e tente de novo."
 MSG_QUESTIONARIO = ("O Espaço Aluno está pedindo que você responda um questionário (Avaliar ou Responder "
                     "depois) antes de abrir as outras telas. Faça isso no Espaço Aluno e tente de novo.")
