@@ -209,6 +209,7 @@ No mesmo dia, o captcha travou a janela controlada, e a Lanna escolheu a extens�
 - D-010 · BERTimbau + regressão volta como classificador da v1 (90% no teste) · decided
 - D-011 · Entrada no Espaço Aluno: janela de login controlada pelo chatbot (Playwright), cookie só na memória · replaced by D-012
 - D-012 · Entrada no Espaço Aluno: extensão no navegador do aluno entrega o cookie de sessão ao chatbot local · decided
+- D-013 · A extensão entrega a sessão ao chatbot sozinha, sem clique (o grupo ainda confirma) · decided
 
 ## Open points
 

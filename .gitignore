@@ -44,3 +44,4 @@ Thumbs.db
 
 # Resultados de medição (podem ter respostas; ficam locais)
 avaliacao/resultados/
+!espaco_aluno/sessao.py

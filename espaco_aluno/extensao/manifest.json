@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Chatbot UniCEUB - conectar ao Espaço Aluno",
+  "version": "0.4",
+  "description": "Entrega ao chatbot, neste computador, a sessão do Espaço Aluno (sozinha, ao entrar). O botão Mapear mostra só o esqueleto de uma tela, sem os dados.",
+  "permissions": [
+    "cookies",
+    "activeTab",
+    "scripting",
+    "alarms",
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://ea.ceub.br/*",
+    "http://127.0.0.1/*"
+  ],
+  "action": {
+    "default_title": "Conectar ao chatbot",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}

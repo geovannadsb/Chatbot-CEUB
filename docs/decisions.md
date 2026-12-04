@@ -146,3 +146,15 @@ Todas as decisões do projeto, em um só lugar, a mais nova por último. Uma dec
 - **Fontes:** T-009 (o que aconteceu com a janela controlada). Sem pesquisa externa.
 - **Situação:** decided
 - **Para testar:** T-010, em `docs/test-plan.md`.
+
+## D-013 · A extensão entrega a sessão ao chatbot sozinha
+
+- **Decisão:** a extensão passa a entregar o cookie de sessão (`ASP.NET_SessionId`, só de `ea.ceub.br`) ao chatbot deste computador sem o aluno clicar em "Conectar": quando o login acontece (o cookie muda) e a cada minuto enquanto não tiver sido aceito (para o caso de o chatbot abrir depois). O botão "Conectar" fica como plano B. O cookie só vai para `127.0.0.1`, nunca é mostrado nem registrado; o navegador guarda só uma impressão digital (hash) dele, na memória da sessão, para não reenviar.
+- **Motivo:** a Lanna achou o passo manual a cada sessão trabalhoso; o aluno só precisa entrar no Espaço Aluno como sempre.
+- **Alternativas:** manter o clique (D-012); colar o cookie à mão (teste do professor); o servidor entrar com usuário e senha (travou no captcha, D-011); ler o cookie do arquivo do navegador (descartada: é o cofre de credenciais do navegador).
+- **Efeito em decisões anteriores:** muda só a parte da D-012 que dizia "só quando a pessoa clica". O resto vale: leitura apenas, só contas do grupo (NFR-03), sessão só na memória do servidor (NFR-10).
+- **Riscos aceitos:** a extensão age sem um clique, então quem a instala precisa saber que ela entrega a sessão ao chatbot local; qualquer programa que escute em `127.0.0.1:8765` receberia o cookie (o servidor só aceita pedidos de extensão, mas a extensão não confere quem responde); a extensão pede as permissões `alarms` e `storage` além das de cookies.
+- **Decidido por:** Lanna (o grupo ainda não confirmou) · **Data:** 2026-12-03
+- **Situação:** decided
+- **Para testar:** T-010, em `docs/test-plan.md` (agora sem clicar em Conectar).
+
