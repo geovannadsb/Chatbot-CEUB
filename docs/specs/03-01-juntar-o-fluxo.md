@@ -32,7 +32,7 @@ A escrever na entrega.
 
 **Situação em 2026-12-03:** `servidor/fluxo.py` liga classificador, busca e Groq; `servidor/app.py` e a tela usam o fluxo.
 
-- Pergunta geral: busca (modelo pronto, limite 0,86; `BUSCA_MODELO=ajustado` troca pelo ajustado), Groq escreve só com os trechos e a tela mostra documento e página (testado com 2 perguntas: revisão de menção e aproveitamento de estágio).
+- Pergunta geral: busca (modelo ajustado, limite 0,25, padrão desde a D-014; `BUSCA_MODELO=pronto` troca pelo pronto, limite 0,86), Groq escreve só com os trechos e a tela mostra documento e página (testado com 2 perguntas: revisão de menção e aproveitamento de estágio).
 - Sem trecho parecido o bastante: "não encontrei conteúdo suficiente", sem chamar a Groq (testado: pergunta sobre bandejão).
 - Fora do escopo: resposta fixa, sem Groq. Faltas e professor: aviso de que a consulta pessoal ainda não está ligada, sem Groq.
 - **Problema:** o `models/classificador.joblib` não existia neste PC, então treinei o TF-IDF (`treinar.py`) só para testar. Ele manda quase toda pergunta sobre documentos para `fora_do_escopo` (confiança baixa). O escolhido na D-010 é o BERTimbau + regressão (`comparar.py`, ~10 min, baixa ~420 MB). Sem ele o fluxo geral quase não é usado.

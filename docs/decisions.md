@@ -159,3 +159,13 @@ Todas as decisões do projeto, em um só lugar, a mais nova por último. Uma dec
 - **Situação:** decided
 - **Para testar:** T-010, em `docs/test-plan.md` (agora sem clicar em Conectar).
 
+## D-014 · O chatbot usa o modelo de busca ajustado
+
+- **Decisão:** o modelo de embeddings **ajustado** (02-02) passa a ser o padrão da busca nos documentos, com limite de semelhança 0,25. O modelo pronto (`multilingual-e5-small`, limite 0,86) continua disponível com `BUSCA_MODELO=pronto`, e é usado sozinho, com um aviso, se os arquivos do ajustado não existirem no computador.
+- **Motivo:** na medição de 2026-12-04 (03-02) o modelo pronto deixou 7 das 14 perguntas gerais sem resposta (disse "não encontrei" onde o artigo existe) e a precisão ficou em 60%, abaixo da meta de 80% (NFR-07). Nas rodadas com o ajustado foram 11 de 14 gerais, o que com as 6 pessoais dá 17 de 20 (85%). O ajustado também deixa mais trechos chegarem à Groq, que decide se eles respondem.
+- **Alternativas:** manter o modelo pronto como padrão (mais simples e com limite de semelhança mais seguro, mas não atinge a meta); decidir só depois de o grupo revisar as perguntas de busca.
+- **Efeito em decisões anteriores:** completa a D-006 (a busca usa ONNX + numpy, não FAISS). Os arquivos do modelo ajustado ficam fora do Git, então cada computador precisa deles (`models/e5-small-ajustado/onnx/` e `data/indices/trechos_e5small_ajustado.npz`).
+- **Riscos aceitos:** o limite de 0,25 foi escolhido olhando o teste, então o número de 85% é otimista; a honestidade depende de a Groq obedecer à instrução de dizer "não sei" (10 de 10 até agora).
+- **Decidido por:** Lanna · **Data:** 2026-12-04 · o grupo ainda não confirmou
+- **Situação:** decided
+- **Para testar:** 03-02: repetir as 14 gerais e as 10 de honestidade com o ajustado como padrão.

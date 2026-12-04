@@ -5,7 +5,7 @@ Abrir:  http://localhost:8000
 
 Tarefa 03-01: o classificador decide o tipo, a busca traz os trechos e a Groq
 escreve a resposta (servidor/fluxo.py). A rota pessoal (Espaço Aluno) ainda não
-está ligada. BUSCA_MODELO=ajustado usa o modelo de embeddings ajustado (02-02).
+está ligada. O modelo de embeddings ajustado (02-02) é o padrão (D-014); BUSCA_MODELO=pronto usa o outro.
 
 Regras (NFR-05, NFR-10, D-007):
 - a chave vem só da variável de ambiente GROQ_API_KEY;
