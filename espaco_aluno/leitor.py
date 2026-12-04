@@ -97,6 +97,15 @@ class Disciplina:
     _detalhe: str = field(default="", repr=False)  # caminho com códigos: nunca sai do módulo
 
 
+def diagnostico(html: str) -> str:
+    """Resumo seguro de uma página (sem dados da pessoa), para explicar por que a leitura falhou."""
+    soup = BeautifulSoup(html, "html.parser")
+    titulo = " ".join((soup.title.get_text() if soup.title else "").split())[:50]
+    return (f"{len(html)} bytes; título '{titulo}'; tabelas {len(soup.select('table'))}; "
+            f"table-responsive {len(soup.select('table.table-responsive'))}; linhas {len(soup.select('tr'))}; "
+            f"menu {bool(soup.select_one('#side-menu'))}; senha {bool(soup.select_one('input[type=password]'))}")
+
+
 def _texto(el) -> str:
     return " ".join(el.get_text(" ").split())
 
@@ -109,9 +118,10 @@ def _numero(texto: str) -> int | None:
 def ler_lista(html: str) -> list[Disciplina]:
     """Lê a tela /Academico/Disciplinas/Painel: nome e faltas de cada disciplina."""
     soup = BeautifulSoup(html, "html.parser")
-    linhas = soup.select("table.table-responsive > tbody > tr")
+    # sem exigir <tbody>: o HTML cru pode não trazer, e o navegador o cria sozinho
+    linhas = soup.select("table.table-responsive tr")
     if not linhas:
-        raise NaoConseguiLer("a lista de disciplinas não tem o formato esperado")
+        raise NaoConseguiLer("a lista de disciplinas não tem o formato esperado (" + diagnostico(html) + ")")
     saida = []
     for tr in linhas:
         forte = tr.select_one("strong")
@@ -134,7 +144,7 @@ def ler_lista(html: str) -> list[Disciplina]:
                 break
         saida.append(Disciplina(nome=nome, faltas=faltas, _detalhe=detalhe))
     if not saida:
-        raise NaoConseguiLer("nenhuma disciplina encontrada")
+        raise NaoConseguiLer("nenhuma disciplina encontrada (" + diagnostico(html) + ")")
     return saida
 
 
@@ -143,7 +153,7 @@ def ler_detalhe(html: str) -> dict:
     soup = BeautifulSoup(html, "html.parser")
     titulo = soup.select_one("h1.text-center")
     if not titulo:
-        raise NaoConseguiLer("a tela da disciplina não tem o formato esperado")
+        raise NaoConseguiLer("a tela da disciplina não tem o formato esperado (" + diagnostico(html) + ")")
     nome = titulo.find("b")
     prof = titulo.find("small")
     professor = None

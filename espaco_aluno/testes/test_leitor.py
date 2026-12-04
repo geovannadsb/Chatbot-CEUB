@@ -45,6 +45,16 @@ class Lista(unittest.TestCase):
     def test_o_repr_nao_mostra_o_endereco_com_codigos(self):
         self.assertNotIn("prd=", repr(leitor.ler_lista(LISTA)[0]))
 
+    def test_funciona_sem_tbody(self):
+        sem = LISTA.replace("<tbody>", "").replace("</tbody>", "")
+        self.assertEqual([x.faltas for x in leitor.ler_lista(sem)], [4, 15, 0])
+
+    def test_erro_traz_diagnostico_sem_dados(self):
+        with self.assertRaises(leitor.NaoConseguiLer) as e:
+            leitor.ler_lista("<html><head><title>Outra tela</title></head><body></body></html>")
+        self.assertIn("Outra tela", str(e.exception))
+        self.assertIn("tabelas 0", str(e.exception))
+
     def test_layout_diferente_nao_inventa(self):
         with self.assertRaises(leitor.NaoConseguiLer):
             leitor.ler_lista("<html><body><p>nada</p></body></html>")
