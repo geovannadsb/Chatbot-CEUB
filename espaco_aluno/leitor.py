@@ -23,9 +23,10 @@ Regras (NFR-05, NFR-10):
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from http.cookiejar import Cookie, CookieJar
 from urllib.error import HTTPError
 from urllib.parse import urljoin, urlsplit
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import HTTPCookieProcessor, HTTPRedirectHandler, Request, build_opener
 
 from bs4 import BeautifulSoup
 
@@ -50,24 +51,43 @@ class _SemSeguir(HTTPRedirectHandler):
         return None  # cada redirecionamento é conferido em _baixar
 
 
-def _baixar(sessao: str, caminho: str) -> str:
-    """Devolve o HTML de uma página do Espaço Aluno. `caminho` começa com '/'."""
-    if not FORMATO_SESSAO.fullmatch(sessao or ""):
-        raise SessaoExpirada()
-    abridor = build_opener(_SemSeguir)
+_ABRIDORES: dict = {}   # um abridor (com seus cookies) por sessão, só na memória
+_cadeia: list = []      # caminhos percorridos na última leitura, para o diagnóstico (sem códigos)
+
+
+def _abridor(sessao: str):
+    """Abridor que guarda os cookies que o Espaço Aluno devolver durante a conversa. O navegador
+    faz isso sozinho; sem isso o site pode mandar de volta ao painel. Nada vai para disco."""
+    if sessao not in _ABRIDORES:
+        if len(_ABRIDORES) >= 4:
+            _ABRIDORES.pop(next(iter(_ABRIDORES)))
+        jarra = CookieJar()
+        jarra.set_cookie(Cookie(0, "ASP.NET_SessionId", sessao, None, False, HOST, True, False,
+                                "/", True, True, None, True, None, None, {}))
+        _ABRIDORES[sessao] = build_opener(_SemSeguir, HTTPCookieProcessor(jarra))
+    return _ABRIDORES[sessao]
+
+
+def _pedir(sessao: str, caminho: str) -> tuple[str, str]:
+    """Abre uma página, seguindo só redirecionamentos dentro do Espaço Aluno.
+    Devolve (html, caminho final, sem parâmetros)."""
+    abridor = _abridor(sessao)
     url = f"https://{HOST}{caminho}"
-    for _ in range(4):
+    for _ in range(5):
         partes = urlsplit(url)
         if partes.scheme != "https" or partes.hostname != HOST:
             raise NaoConseguiLer("o Espaço Aluno mandou para outro endereço")
         if "loginsso" in partes.path.lower():
             raise NaoConseguiLer("endereço da Sala Online recusado")
-        pedido = Request(url, headers={"Cookie": f"ASP.NET_SessionId={sessao}",
-                                       "User-Agent": "Mozilla/5.0"})
+        pedido = Request(url, headers={"User-Agent": "Mozilla/5.0",
+                                       "Accept": "text/html,application/xhtml+xml",
+                                       "Accept-Language": "pt-BR,pt;q=0.9"})
         try:
             with abridor.open(pedido, timeout=30) as r:
-                html = r.read().decode("utf-8", errors="replace")
+                _cadeia.append(f"{r.status} {partes.path}")
+                return r.read().decode("utf-8", errors="replace"), partes.path
         except HTTPError as e:
+            _cadeia.append(f"{e.code} {partes.path}")
             destino = e.headers.get("Location")
             if e.code in (301, 302, 303, 307) and destino:
                 url = urljoin(url, destino)
@@ -77,10 +97,26 @@ def _baixar(sessao: str, caminho: str) -> str:
             raise NaoConseguiLer(f"o Espaço Aluno respondeu {e.code}")
         except OSError:
             raise NaoConseguiLer("não consegui falar com o Espaço Aluno")
+    raise NaoConseguiLer("redirecionamentos demais")
+
+
+def _baixar(sessao: str, caminho: str) -> str:
+    """Devolve o HTML de uma página do Espaço Aluno. `caminho` começa com '/'.
+
+    Se o site mandar para outra tela (o painel) em vez da pedida, tenta de novo uma vez,
+    agora com os cookies que ele devolveu."""
+    if not FORMATO_SESSAO.fullmatch(sessao or ""):
+        raise SessaoExpirada()
+    _cadeia.clear()
+    pedido = urlsplit(caminho).path.lower()
+    html = ""
+    for _ in range(2):
+        html, final = _pedir(sessao, caminho)
         if _pede_login(html):
             raise SessaoExpirada()
-        return html
-    raise NaoConseguiLer("redirecionamentos demais")
+        if final.lower() == pedido:
+            return html
+    return html  # quem chamou confere se é a tela certa e explica se não for
 
 
 def _pede_login(html: str) -> bool:
@@ -103,7 +139,8 @@ def diagnostico(html: str) -> str:
     titulo = " ".join((soup.title.get_text() if soup.title else "").split())[:50]
     return (f"{len(html)} bytes; título '{titulo}'; tabelas {len(soup.select('table'))}; "
             f"table-responsive {len(soup.select('table.table-responsive'))}; linhas {len(soup.select('tr'))}; "
-            f"menu {bool(soup.select_one('#side-menu'))}; senha {bool(soup.select_one('input[type=password]'))}")
+            f"menu {bool(soup.select_one('#side-menu'))}; senha {bool(soup.select_one('input[type=password]'))}; "
+            f"caminho: {' > '.join(_cadeia) or '-'}")
 
 
 def _texto(el) -> str:

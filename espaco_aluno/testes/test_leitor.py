@@ -141,6 +141,38 @@ class Consultas(unittest.TestCase):
             self.assertNotIn(proibido, r)
 
 
+class Rede(unittest.TestCase):
+    def setUp(self):
+        self.original = leitor._pedir
+
+    def tearDown(self):
+        leitor._pedir = self.original
+
+    def test_cai_no_painel_tenta_de_novo_e_acerta(self):
+        respostas = [("<html><title>Início</title><div id='side-menu'></div></html>", "/Painel"),
+                     (LISTA, "/Academico/Disciplinas/Painel")]
+        chamadas = []
+        leitor._pedir = lambda s, c: (chamadas.append(c), respostas.pop(0))[1]
+        html = leitor._baixar(SESSAO, "/Academico/Disciplinas/Painel")
+        self.assertEqual(html, LISTA)
+        self.assertEqual(len(chamadas), 2)
+
+    def test_nao_insiste_para_sempre(self):
+        chamadas = []
+        leitor._pedir = lambda s, c: (chamadas.append(c), ("<html></html>", "/Painel"))[1]
+        leitor._baixar(SESSAO, "/Academico/Disciplinas/Painel")
+        self.assertEqual(len(chamadas), 2)
+
+    def test_pedido_com_query_compara_so_o_caminho(self):
+        leitor._pedir = lambda s, c: (DETALHE, "/Academico")
+        self.assertEqual(leitor._baixar(SESSAO, "/Academico?me=1&ma=2&prd=3"), DETALHE)
+
+    def test_jarra_de_cookies_comeca_so_com_a_sessao(self):
+        ab = leitor._abridor(SESSAO)
+        jarra = [h for h in ab.handlers if hasattr(h, "cookiejar")][0].cookiejar
+        self.assertEqual([c.name for c in jarra], ["ASP.NET_SessionId"])
+
+
 class Sessao(unittest.TestCase):
     def test_sessao_com_formato_invalido_e_expirada(self):
         with self.assertRaises(leitor.SessaoExpirada):
