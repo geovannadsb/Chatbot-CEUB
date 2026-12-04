@@ -141,6 +141,22 @@ chrome.tabs.onUpdated.addListener(async (_id, info, aba) => {
   await chrome.storage.session.set({ saiu: false });  // página logada carregou: a pessoa entrou
   entregar("página");
 });
+// O script das páginas (pagina.js) avisa quando a pessoa clica em Sair, cai na tela de login ou abre
+// uma página logada. É mais confiável que os eventos de aba, que o Edge não entregou (medido: histórico vazio).
+chrome.runtime.onMessage.addListener((msg, remetente) => {
+  if (remetente.id !== chrome.runtime.id || !msg) return;
+  (async () => {
+    await anotar(`página: ${msg.tipo}`);
+    if (msg.tipo === "saiu" || msg.tipo === "login") {
+      await chrome.storage.session.set({ saiu: true });
+      await desconectar();
+      await estado("…", "#888888", "você saiu do Espaço Aluno; o chatbot esqueceu a sessão");
+    } else if (msg.tipo === "logada") {
+      await chrome.storage.session.set({ saiu: false });
+      entregar("página");
+    }
+  })();
+});
 chrome.alarms.create("entregar", { periodInMinutes: 0.5 });
 chrome.alarms.onAlarm.addListener((a) => { if (a.name === "entregar") entregar("relógio"); });
 chrome.runtime.onStartup.addListener(() => entregar("início"));
