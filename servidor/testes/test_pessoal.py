@@ -64,13 +64,35 @@ class Pessoal(unittest.TestCase):
         self.assertIn("4 faltas", r["resposta"])
         self.assertNotIn("9 faltas", r["resposta"])
 
-    def test_professor_sem_disciplina_pergunta_qual(self):
+    def test_professor_sem_disciplina_lista_todos(self):
         conexao.guardar("A" * 24)
-        sem = {"citada": False, "disciplinas": DADOS["disciplinas"]}
-        with mock.patch.object(leitor, "consultar_professor", return_value=sem):
-            r = fluxo._responder_pessoal("professor", "quem é meu professor?", dict(BASE))
-        self.assertIn("De qual disciplina", r["resposta"])
-        self.assertFalse(r["usou_groq"])
+        todos = {"citada": False, "disciplinas": [
+            {"disciplina": "Big Data", "professor": "Ana Lima"},
+            {"disciplina": "Inteligência Artificial", "professor": "Nikson Ferreira"}]}
+        with mock.patch.object(leitor, "consultar_professor", return_value=todos) as c,              mock.patch.object(fluxo, "responder_com_dados", return_value=("Big Data: Ana Lima; IA: Nikson Ferreira.", "m")) as g:
+            r = fluxo._responder_pessoal("professor", "liste os professores de todas as minhas disciplinas", dict(BASE))
+        self.assertTrue(c.call_args.kwargs["todas_se_nao_citada"])
+        self.assertIn("Ana Lima", g.call_args[0][1])
+        self.assertIn("Nikson", r["resposta"])
+
+    def test_risco_de_reprovar_informa_a_situacao_de_cada_disciplina(self):
+        todos = {"citada": False, "disciplinas": [
+            {"disciplina": "A", "faltas": 15, "limite_faltas": 15, "percentual": 25.0, "restantes": 0},
+            {"disciplina": "B", "faltas": 13, "limite_faltas": 15, "percentual": 21.7, "restantes": 2},
+            {"disciplina": "C", "faltas": 0, "limite_faltas": 15, "percentual": 0.0, "restantes": 15}]}
+        txt = fluxo._descrever("faltas", todos)
+        self.assertIn("situação: no limite", txt)
+        self.assertIn("situação: perto do limite", txt)
+        self.assertIn("1 no limite", txt)
+        self.assertTrue(fluxo._confere("faltas", todos, "A está no limite (15 faltas) e B tem 2 sobrando."))
+        self.assertFalse(fluxo._confere("faltas", todos, "A tem 14 faltas."))
+
+    def test_presenca_vinda_da_porcentagem_e_aceita_mas_numero_inventado_nao(self):
+        d = {"citada": True, "disciplinas": [
+            {"disciplina": "IA", "faltas": 15, "limite_faltas": 15, "percentual": 25.0, "restantes": 0}]}
+        self.assertTrue(fluxo._confere("faltas", d, "Sua presença é de 75%, com 15 faltas."))
+        self.assertTrue(fluxo._confere("faltas", d, "Você tem 15 faltas, 25,0% da carga."))
+        self.assertFalse(fluxo._confere("faltas", d, "Sua presença é de 80%."))
 
     def test_extensao_avisa_que_o_login_acabou_e_a_sessao_e_esquecida(self):
         import json, urllib.error, urllib.request

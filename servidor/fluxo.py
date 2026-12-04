@@ -118,6 +118,33 @@ def _responder_status(base: dict) -> dict:
                                 "**Sair** no Espaço Aluno: fechar só a aba não desconecta."}
 
 
+def _situacao(d: dict) -> str | None:
+    """Em que pé a disciplina está em relação ao limite de faltas (o servidor calcula, a Groq só conta)."""
+    r = d.get("restantes")
+    if r is None:
+        return None
+    if r < 0:
+        return "passou do limite"
+    if r == 0:
+        return "no limite"
+    return "perto do limite" if r <= 3 else "tranquila"
+
+
+def _num(x) -> str:
+    return f"{x:g}" if isinstance(x, float) else str(x)
+
+
+def _resumo(dados: dict) -> str | None:
+    """Contagem pronta para perguntas sobre várias disciplinas ("estou perto de reprovar?")."""
+    ds = [d for d in dados["disciplinas"] if d.get("restantes") is not None]
+    if len(ds) < 2:
+        return None
+    acima = sum(_situacao(d) in ("no limite", "passou do limite") for d in ds)
+    perto = sum(_situacao(d) == "perto do limite" for d in ds)
+    return (f"Resumo: de {len(ds)} disciplinas, {acima} no limite de faltas ou acima dele, "
+            f"{perto} perto do limite (restam até 3 faltas).")
+
+
 def _descrever(tipo: str, dados: dict) -> str:
     """Os campos que vão à Groq (D-007): só estes, um por linha."""
     linhas = []
@@ -129,30 +156,68 @@ def _descrever(tipo: str, dados: dict) -> str:
         if d.get("limite_faltas") is not None:
             partes.append(f"limite de {d['limite_faltas']} faltas")
         if d.get("percentual") is not None:
-            partes.append(f"{d['percentual']}% da carga")
+            partes.append(f"{_num(d['percentual'])}% da carga faltada")
+            partes.append(f"presença de {_num(round(100 - d['percentual'], 1))}%")
         if d.get("restantes") is not None:
             partes.append(f"restam {d['restantes']} faltas" if d["restantes"] >= 0
                           else f"passou {-d['restantes']} faltas do limite")
+        situacao = _situacao(d)
+        if situacao:
+            partes.append(f"situação: {situacao}")
         linhas.append(f"- {d['disciplina']}: " + "; ".join(partes))
-    return "\n".join(linhas)
+    resumo = _resumo(dados) if tipo == "faltas" else None
+    return "\n".join(linhas + ([resumo] if resumo else []))
+
+
+def _numeros_permitidos(dados: dict) -> set[float]:
+    """Todo número que pode aparecer numa resposta: os lidos, a presença e a contagem do resumo."""
+    ok: set[float] = set()
+    for d in dados["disciplinas"]:
+        for chave in ("faltas", "limite_faltas", "percentual", "restantes"):
+            v = d.get(chave)
+            if v is not None:
+                ok.add(abs(float(v)))
+        if d.get("percentual") is not None:
+            ok.add(round(100 - d["percentual"], 1))
+        ok.update(float(n.replace(",", ".")) for n in re.findall(r"\d+", d.get("disciplina", "")))
+    ok.update({float(n) for n in re.findall(r"\d+", _resumo(dados) or "")})
+    ok.add(float(len(dados["disciplinas"])))
+    return ok
 
 
 def _confere(tipo: str, dados: dict, texto: str) -> bool:
-    """A Groq pode trocar um número ou um nome ao reescrever: confere que os valores lidos aparecem."""
+    """A Groq pode trocar um número ou um nome ao reescrever. Professor: os nomes lidos aparecem.
+    Faltas: nenhum número do texto pode ser diferente dos lidos (ou da presença e do resumo), e a
+    resposta de uma só disciplina cita ao menos um deles."""
     t = _sem_acento(texto)
-    for d in dados["disciplinas"]:
-        if tipo == "professor":
+    if tipo == "professor":
+        for d in dados["disciplinas"]:
             nome = _sem_acento(d["professor"]).split()
             if not nome or nome[0] not in t or nome[-1] not in t:
                 return False
-        elif d.get("faltas") is not None and not re.search(rf"(?<![\d.,]){d['faltas']}(?![\d])", t):
-            return False
-    return True
+        return True
+    achados = [float(n.replace(",", ".")) for n in re.findall(r"\d+(?:[.,]\d+)?", t)]
+    permitidos = _numeros_permitidos(dados)
+    if any(n not in permitidos for n in achados):
+        return False
+    return bool(achados) or len(dados["disciplinas"]) > 1
 
 
 def _texto_fixo(tipo: str, dados: dict) -> str:
-    """Resposta montada pelo servidor, se a Groq errar um valor."""
-    return "\n".join(_descrever(tipo, dados).splitlines())
+    """Resposta montada pelo servidor, se a Groq errar um valor. Em linguagem corrida, sem rótulos técnicos."""
+    linhas = []
+    for d in dados["disciplinas"]:
+        if tipo == "professor":
+            linhas.append(f"• {d['disciplina']}: {d['professor']}")
+            continue
+        frase = f"• {d['disciplina']}: {d['faltas']} faltas"
+        if d.get("limite_faltas") is not None:
+            frase += f" (o limite é {d['limite_faltas']}"
+            frase += (f", ainda restam {d['restantes']})" if d["restantes"] > 0
+                      else ", você chegou no limite)" if d["restantes"] == 0
+                      else f", passou {-d['restantes']} do limite)")
+        linhas.append(frase)
+    return "\n".join(linhas)
 
 
 def _responder_pessoal(tipo: str, pergunta: str, base: dict) -> dict:
@@ -164,7 +229,8 @@ def _responder_pessoal(tipo: str, pergunta: str, base: dict) -> dict:
     if not sessao:
         return {**base, "resposta": MSG_CONECTAR, "acao": "entrar"}
     try:
-        dados = (leitor.consultar_faltas if tipo == "faltas" else leitor.consultar_professor)(sessao, pergunta)
+        consulta = leitor.consultar_faltas if tipo == "faltas" else leitor.consultar_professor
+        dados = consulta(sessao, pergunta, todas_se_nao_citada=True)
     except leitor.SessaoExpirada:
         conexao.esquecer()
         return {**base, "resposta": MSG_EXPIROU, "acao": "entrar"}
@@ -172,14 +238,11 @@ def _responder_pessoal(tipo: str, pergunta: str, base: dict) -> dict:
         return {**base, "resposta": MSG_QUESTIONARIO}
     except leitor.NaoConseguiLer:
         return {**base, "resposta": MSG_NAO_LI}
-    if tipo == "professor" and not dados["citada"]:
-        nomes = ", ".join(d["disciplina"] for d in dados["disciplinas"])
-        return {**base, "resposta": f"De qual disciplina você quer saber o professor? Você cursa: {nomes}."}
     if not dados["disciplinas"]:
         return {**base, "resposta": MSG_NAO_LI}
     texto, modelo = responder_com_dados(pergunta, _descrever(tipo, dados))
     if not texto or not _confere(tipo, dados, texto):
-        return {**base, "resposta": "Estes são os dados que li no Espaço Aluno:\n" + _texto_fixo(tipo, dados),
+        return {**base, "resposta": "Aqui está o que encontrei no seu Espaço Aluno:\n" + _texto_fixo(tipo, dados),
                 "usou_groq": True, "modelo": modelo}
     return {**base, "resposta": texto, "usou_groq": True, "modelo": modelo}
 

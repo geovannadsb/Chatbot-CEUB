@@ -129,6 +129,19 @@ class Consultas(unittest.TestCase):
         self.assertFalse(r["citada"])
         self.assertTrue(all(set(x) == {"disciplina"} for x in r["disciplinas"]))
 
+    def test_todas_as_disciplinas_trazem_limite_e_restantes(self):
+        r = leitor.consultar_faltas(SESSAO, "estou perto de reprovar?", todas_se_nao_citada=True)
+        self.assertFalse(r["citada"])
+        self.assertGreater(len(r["disciplinas"]), 1)
+        self.assertTrue(all({"faltas", "limite_faltas", "restantes"} <= set(x) for x in r["disciplinas"]))
+
+    def test_todos_os_professores(self):
+        r = leitor.consultar_professor(SESSAO, "liste os professores de todas as minhas disciplinas", todas_se_nao_citada=True)
+        self.assertFalse(r["citada"])
+        self.assertGreater(len(r["disciplinas"]), 1)
+        self.assertTrue(all(set(x) == {"disciplina", "professor"} for x in r["disciplinas"]))
+        self.assertTrue(all("loginsso" not in x.lower() for x in leitor._baixar.chamadas))
+
     def test_so_a_lista_e_o_detalhe_da_citada_sao_abertos(self):
         leitor.consultar_professor(SESSAO, "professor de banco de dados")
         c = leitor._baixar.chamadas

@@ -34,6 +34,7 @@ HOST = "ea.ceub.br"
 LISTA = "/Academico/Disciplinas/Painel"
 FORMATO_SESSAO = re.compile(r"[A-Za-z0-9]{16,128}")
 MAXIMO_DE_DETALHES = 3  # disciplinas lidas por pergunta (cada uma é uma página)
+MAXIMO_TODAS = 10       # quando a pergunta é sobre todas as disciplinas (uma página cada)
 
 
 class SessaoExpirada(Exception):
@@ -278,34 +279,47 @@ def nomes_das_disciplinas(sessao: str) -> list[str]:
     return [d.nome for d in ler_lista(_baixar(sessao, LISTA))]
 
 
-def consultar_faltas(sessao: str, pergunta: str = "") -> dict:
-    """Faltas da disciplina citada na pergunta; sem disciplina citada, o resumo de todas.
+def _faltas_de(sessao: str, d: Disciplina) -> dict:
+    det = _detalhe_de(sessao, d)
+    faltas = det["faltas"] if det["faltas"] is not None else d.faltas
+    if faltas is None:
+        raise NaoConseguiLer("não encontrei o número de faltas")
+    lf = det["limite_faltas"]
+    return {"disciplina": d.nome, "faltas": faltas, "limite_faltas": lf,
+            "percentual": _percentual(faltas, det["limite_pct"], lf),
+            "restantes": None if lf is None else lf - faltas}
+
+
+def consultar_faltas(sessao: str, pergunta: str = "", todas_se_nao_citada: bool = False) -> dict:
+    """Faltas da disciplina citada na pergunta; sem disciplina citada, o resumo de todas
+    (só o número de faltas, ou com limite e percentual de cada uma se todas_se_nao_citada).
 
     Devolve {"disciplinas": [{"disciplina", "faltas", "limite_faltas", "percentual", "restantes"}],
              "citada": bool}. Só os campos necessários."""
     todas = ler_lista(_baixar(sessao, LISTA))
     citadas = achar(todas, pergunta) if pergunta else []
     if not citadas:
+        if todas_se_nao_citada:  # "estou perto de reprovar?": precisa do limite de cada disciplina
+            return {"citada": False, "disciplinas": [_faltas_de(sessao, d) for d in todas[:MAXIMO_TODAS]]}
         return {"citada": False,
                 "disciplinas": [{"disciplina": d.nome, "faltas": d.faltas} for d in todas]}
-    saida = []
-    for d in citadas:
-        det = _detalhe_de(sessao, d)
-        faltas = det["faltas"] if det["faltas"] is not None else d.faltas
-        if faltas is None:
-            raise NaoConseguiLer("não encontrei o número de faltas")
-        lf = det["limite_faltas"]
-        saida.append({"disciplina": d.nome, "faltas": faltas, "limite_faltas": lf,
-                      "percentual": _percentual(faltas, det["limite_pct"], lf),
-                      "restantes": None if lf is None else lf - faltas})
-    return {"citada": True, "disciplinas": saida}
+    return {"citada": True, "disciplinas": [_faltas_de(sessao, d) for d in citadas]}
 
 
-def consultar_professor(sessao: str, pergunta: str = "") -> dict:
+def consultar_professor(sessao: str, pergunta: str = "", todas_se_nao_citada: bool = False) -> dict:
     """Professor da disciplina citada. Devolve {"disciplinas": [{"disciplina", "professor"}], "citada": bool}.
     Sem disciplina citada, devolve só os nomes das disciplinas, para perguntar de qual se trata."""
     todas = ler_lista(_baixar(sessao, LISTA))
     citadas = achar(todas, pergunta) if pergunta else []
+    if not citadas and todas_se_nao_citada:  # "liste os professores de todas as minhas disciplinas"
+        saida = []
+        for d in todas[:MAXIMO_TODAS]:
+            det = _detalhe_de(sessao, d)
+            if det["professor"]:
+                saida.append({"disciplina": d.nome, "professor": det["professor"]})
+        if not saida:
+            raise NaoConseguiLer("não encontrei o nome de nenhum professor")
+        return {"citada": False, "disciplinas": saida}
     if not citadas:
         return {"citada": False, "disciplinas": [{"disciplina": d.nome} for d in todas]}
     saida = []
