@@ -26,6 +26,12 @@ from espaco_aluno.sessao import sessao_vale  # noqa: E402
 ENDERECO = ("127.0.0.1", 8765)
 _trava = threading.Lock()
 _sessao: str | None = None
+_relato = ""  # última frase de estado da extensão (só texto de diagnóstico, nunca a sessão)
+
+
+def relato() -> str:
+    with _trava:
+        return _relato
 
 
 def sessao_atual() -> str | None:
@@ -72,6 +78,18 @@ class _Receptor(BaseHTTPRequestHandler):
 
     def do_POST(self):
         origem_ok = self.headers.get("Origin", "").startswith("chrome-extension://")
+        if self.path == "/relatorio":
+            global _relato
+            if not self._host_certo() or not origem_ok:
+                return self._responder(403, {"mensagem": "Pedido recusado."})
+            try:
+                tamanho = int(self.headers.get("Content-Length", "0"))
+                frase = str(json.loads(self.rfile.read(min(max(tamanho, 0), 600)))["frase"])
+            except (ValueError, KeyError, TypeError):
+                return self._responder(400, {"mensagem": "Pedido inválido."})
+            with _trava:
+                _relato = frase[:300]
+            return self._responder(200, {"mensagem": "ok"})
         if self.path == "/desconectar":
             if not self._host_certo() or not origem_ok:
                 return self._responder(403, {"mensagem": "Pedido recusado."})

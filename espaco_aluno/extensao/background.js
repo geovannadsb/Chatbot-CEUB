@@ -8,6 +8,8 @@ const NOME = "ASP.NET_SessionId";
 
 // Mostra o estado no ícone (✓ conectado, ! problema, … esperando) e guarda a frase para o popup.
 async function estado(sigla, cor, frase) {
+  // Relata a frase ao chatbot (só texto de estado, sem dados da conta), para diagnóstico sem popup.
+  fetch(CHATBOT.replace("/conectar", "/relatorio"), { method: "POST", body: JSON.stringify({ frase }) }).catch(() => {});
   await chrome.storage.session.set({ frase: `${new Date().toLocaleTimeString("pt-BR")} · ${frase}` });
   await chrome.action.setBadgeText({ text: sigla });
   await chrome.action.setBadgeBackgroundColor({ color: cor });

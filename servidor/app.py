@@ -67,7 +67,7 @@ def tela():
 
 @app.get("/api/saude")
 def saude():
-    return {"ok": True, "chave_groq": bool(_chave()), "espaco_aluno": conexao.conectado()}
+    return {"ok": True, "chave_groq": bool(_chave()), "espaco_aluno": conexao.conectado(), "extensao": conexao.relato()}
 
 
 @app.post("/api/perguntar", response_model=Resposta)
