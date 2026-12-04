@@ -3,6 +3,7 @@
 // guardado: o que fica na memória do navegador é só uma frase com o estado da última tentativa.
 const ESPACO_ALUNO = "https://ea.ceub.br/";
 const CHATBOT = "http://127.0.0.1:8765/conectar";
+const DESCONECTAR = "http://127.0.0.1:8765/desconectar";
 const NOME = "ASP.NET_SessionId";
 
 // Mostra o estado no ícone (✓ conectado, ! problema, … esperando) e guarda a frase para o popup.
@@ -14,13 +15,21 @@ async function estado(sigla, cor, frase) {
 
 let ocupado = false;
 
+// Opção A (D-013): quando o login some (Sair ou navegador fechado), o chatbot esquece a sessão.
+async function desconectar() {
+  try { await fetch(DESCONECTAR, { method: "POST" }); } catch { /* chatbot fechado: nada a esquecer */ }
+}
+
 // forcar = true quando o cookie acabou de mudar (login novo): entrega de qualquer jeito.
 async function entregar(motivo, forcar = false) {
   if (ocupado) return;
   ocupado = true;
   try {
     const cookie = await chrome.cookies.get({ url: ESPACO_ALUNO, name: NOME });
-    if (!cookie) return await estado("…", "#888888", "esperando você entrar no Espaço Aluno");
+    if (!cookie) {
+      await desconectar();
+      return await estado("…", "#888888", "esperando você entrar no Espaço Aluno");
+    }
     if (!forcar) {
       // O chatbot pode ter sido fechado e aberto de novo: pergunta se ele ainda precisa da sessão.
       try {
@@ -53,7 +62,8 @@ async function entregar(motivo, forcar = false) {
 
 // Vários gatilhos, para não depender de um só: login novo, página do Espaço Aluno
 // carregada, relógio (a cada 30 s) e abertura do navegador ou da extensão.
-chrome.cookies.onChanged.addListener(({ cookie, removed }) => {
+chrome.cookies.onChanged.addListener(({ cookie, removed, cause }) => {
+  if (removed && cause !== "overwrite" && cookie.name === NOME && cookie.domain.endsWith("ea.ceub.br")) desconectar();
   if (!removed && cookie.name === NOME && cookie.domain.endsWith("ea.ceub.br")) entregar("cookie", true);
 });
 chrome.tabs.onUpdated.addListener((_id, info, aba) => {

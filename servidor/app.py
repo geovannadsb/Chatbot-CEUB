@@ -56,6 +56,7 @@ class Resposta(BaseModel):
     usou_groq: bool
     modelo: str | None
     aviso: str
+    acao: str | None = None
     segundos: float
 
 

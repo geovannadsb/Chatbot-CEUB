@@ -38,9 +38,8 @@ ONDE_PROCURAR = "Confira no Espaço Aluno ou na secretaria do UniCEUB."
 MSG_SEM_CONTEUDO = "Não encontrei conteúdo suficiente nos documentos públicos para responder a essa pergunta. " + ONDE_PROCURAR
 MSG_FORA = ("Essa pergunta está fora do que eu consigo responder: eu só ajudo com regras e documentos "
             "públicos do UniCEUB. " + ONDE_PROCURAR)
-MSG_CONECTAR = ("Para responder sobre os seus dados, preciso que você esteja conectado ao Espaço Aluno: "
-                "entre no Espaço Aluno no navegador (com a extensão do chatbot instalada) e tente de novo "
-                "em alguns segundos.")
+MSG_CONECTAR = ("Para responder sobre os seus dados, preciso que você entre no Espaço Aluno. "
+                "Clique no botão abaixo, faça o seu login lá e volte aqui: eu aviso quando estiver conectado.")
 MSG_EXPIROU = "A sua sessão do Espaço Aluno expirou. Entre de novo no Espaço Aluno e tente de novo."
 MSG_QUESTIONARIO = ("O Espaço Aluno está pedindo que você responda um questionário (Avaliar ou Responder "
                     "depois) antes de abrir as outras telas. Faça isso no Espaço Aluno e tente de novo.")
@@ -132,12 +131,12 @@ def _responder_pessoal(tipo: str, pergunta: str, base: dict) -> dict:
         return {**base, "resposta": barrada}
     sessao = conexao.sessao_atual()
     if not sessao:
-        return {**base, "resposta": MSG_CONECTAR}
+        return {**base, "resposta": MSG_CONECTAR, "acao": "entrar"}
     try:
         dados = (leitor.consultar_faltas if tipo == "faltas" else leitor.consultar_professor)(sessao, pergunta)
     except leitor.SessaoExpirada:
         conexao.esquecer()
-        return {**base, "resposta": MSG_EXPIROU}
+        return {**base, "resposta": MSG_EXPIROU, "acao": "entrar"}
     except leitor.PendenciaNoEspacoAluno:
         return {**base, "resposta": MSG_QUESTIONARIO}
     except leitor.NaoConseguiLer:
@@ -166,7 +165,7 @@ def responder_pergunta(pergunta: str) -> dict:
     from classificador.classificar import classificar
     tipo, confianca = classificar(pergunta)
     base = {"tipo": tipo, "confianca": round(confianca, 2), "fontes": [], "usou_groq": False,
-            "modelo": None, "aviso": AVISO}
+            "modelo": None, "aviso": AVISO, "acao": None}
 
     if tipo == "fora_do_escopo":
         return {**base, "resposta": MSG_FORA}

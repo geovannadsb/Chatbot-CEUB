@@ -2,6 +2,7 @@
 
 Escuta só neste computador (127.0.0.1:8765). A extensão faz dois pedidos:
 - GET /estado: "o chatbot está conectado?" (devolve só sim ou não);
+- POST /desconectar: a extensão avisa que o login acabou (Sair ou navegador fechado); a sessão é esquecida;
 - POST /conectar com a sessão: só vale se vier de uma extensão de navegador (um site comum não
   consegue mandar essa origem) e se o Espaço Aluno aceitar a sessão.
 
@@ -48,6 +49,10 @@ def esquecer() -> None:
         _sessao = None
 
 
+class _Servidor(HTTPServer):
+    allow_reuse_address = False  # no Windows, True deixaria dois servidores na mesma porta sem aviso
+
+
 class _Receptor(BaseHTTPRequestHandler):
     def _responder(self, status: int, dados: dict):
         corpo = json.dumps(dados).encode("utf-8")
@@ -58,7 +63,7 @@ class _Receptor(BaseHTTPRequestHandler):
         self.wfile.write(corpo)
 
     def _host_certo(self) -> bool:
-        return self.headers.get("Host") == "127.0.0.1:8765"
+        return self.headers.get("Host") == f"{ENDERECO[0]}:{ENDERECO[1]}"
 
     def do_GET(self):
         if self.path != "/estado" or not self._host_certo():
@@ -66,6 +71,12 @@ class _Receptor(BaseHTTPRequestHandler):
         self._responder(200, {"conectado": conectado()})
 
     def do_POST(self):
+        origem_ok = self.headers.get("Origin", "").startswith("chrome-extension://")
+        if self.path == "/desconectar":
+            if not self._host_certo() or not origem_ok:
+                return self._responder(403, {"mensagem": "Pedido recusado."})
+            esquecer()
+            return self._responder(200, {"mensagem": "Sessão esquecida."})
         if (self.path != "/conectar" or not self._host_certo()
                 or not self.headers.get("Origin", "").startswith("chrome-extension://")):
             return self._responder(403, {"mensagem": "Pedido recusado."})
@@ -98,7 +109,7 @@ def iniciar() -> bool:
     if _servidor is not None:
         return True
     try:
-        _servidor = HTTPServer(ENDERECO, _Receptor)
+        _servidor = _Servidor(ENDERECO, _Receptor)
     except OSError:
         return False
     threading.Thread(target=_servidor.serve_forever, daemon=True).start()

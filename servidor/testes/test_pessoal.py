@@ -23,6 +23,7 @@ class Pessoal(unittest.TestCase):
     def test_sem_sessao_pede_para_conectar(self):
         r = fluxo._responder_pessoal("faltas", "quantas faltas tenho?", dict(BASE))
         self.assertEqual(r["resposta"], fluxo.MSG_CONECTAR)
+        self.assertEqual(r["acao"], "entrar")
         self.assertFalse(r["usou_groq"])
 
     def test_pergunta_sobre_outra_pessoa_e_barrada_sem_ler_nada(self):
@@ -70,6 +71,20 @@ class Pessoal(unittest.TestCase):
             r = fluxo._responder_pessoal("professor", "quem é meu professor?", dict(BASE))
         self.assertIn("De qual disciplina", r["resposta"])
         self.assertFalse(r["usou_groq"])
+
+    def test_extensao_avisa_que_o_login_acabou_e_a_sessao_e_esquecida(self):
+        import json, urllib.error, urllib.request
+        conexao.ENDERECO = ("127.0.0.1", 8799)  # porta própria: não colide com um servidor aberto
+        self.assertTrue(conexao.iniciar())
+        conexao.guardar("A" * 24)
+        pedido = lambda origem: urllib.request.Request(
+            "http://127.0.0.1:8799/desconectar", b"", {"Origin": origem} if origem else {}, method="POST")
+        with self.assertRaises(urllib.error.HTTPError) as e:   # um site comum não consegue
+            urllib.request.urlopen(pedido(None))
+        self.assertEqual(e.exception.code, 403)
+        self.assertTrue(conexao.conectado())
+        urllib.request.urlopen(pedido("chrome-extension://abc"))
+        self.assertFalse(conexao.conectado())
 
     def test_sessao_errada_nao_entra(self):
         with mock.patch("servidor.conexao.sessao_vale", return_value=False):

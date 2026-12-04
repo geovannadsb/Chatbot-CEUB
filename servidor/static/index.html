@@ -35,6 +35,7 @@
   .voce { background: var(--marca); color: var(--marca-texto); align-self: flex-end; border-bottom-right-radius: 4px; }
   .meta { display: block; white-space: pre-line; margin-top: 6px; font-size: .75rem; color: var(--suave); }
   .erro { color: var(--erro); }
+  .entrar { display: inline-block; margin-top: 8px; padding: 6px 12px; border-radius: 8px; background: #1a56db; color: #fff; text-decoration: none; font-size: .9rem; }
   form { position: sticky; bottom: 0; background: var(--fundo); display: flex; gap: 8px; padding: 12px 0 16px; border-top: 1px solid var(--borda); }
   textarea { flex: 1; resize: none; font: inherit; color: var(--texto); background: var(--cartao); border: 1px solid var(--borda); border-radius: 8px; padding: 10px; min-height: 44px; max-height: 160px; }
   textarea:focus, button:focus-visible { outline: 2px solid var(--marca); outline-offset: 1px; }
@@ -97,6 +98,23 @@
     return div;
   }
 
+  // Botão para entrar no Espaço Aluno; depois do login a extensão entrega a sessão sozinha.
+  function oferecerEntrada(msg) {
+    const a = document.createElement("a");
+    a.className = "entrar"; a.textContent = "Abrir o Espaço Aluno";
+    a.href = "https://ea.ceub.br/"; a.target = "_blank"; a.rel = "noopener";
+    msg.appendChild(document.createElement("br")); msg.appendChild(a);
+    let tentativas = 0;
+    const espera = setInterval(async () => {
+      tentativas += 1;
+      try {
+        const s = await (await fetch("/api/saude")).json();
+        if (s.espaco_aluno) { clearInterval(espera); mostrar("Conectado ao Espaço Aluno. Pode repetir a sua pergunta.", "bot"); }
+      } catch { /* servidor fora: tenta de novo */ }
+      if (tentativas >= 90) clearInterval(espera);  // desiste depois de ~3 minutos
+    }, 2000);
+  }
+
   function recomecar() { conversa.replaceChildren(); mostrar(SAUDACAO, "bot"); campo.focus(); }
 
   form.addEventListener("submit", async (ev) => {
@@ -119,7 +137,8 @@
           ? "Fontes: " + dados.fontes.map(f => `${f.documento}${f.pagina ? ", pág. " + f.pagina : ""}`).join("; ") + "\n"
           : "";
         const tempo = `${dados.segundos.toLocaleString("pt-BR")} s`;
-        mostrar(dados.resposta, "bot", `${fontes}${dados.aviso}\n${dados.modelo ? dados.modelo + " · " : ""}${tempo}`);
+        const msg = mostrar(dados.resposta, "bot", `${fontes}${dados.aviso}\n${dados.modelo ? dados.modelo + " · " : ""}${tempo}`);
+        if (dados.acao === "entrar") oferecerEntrada(msg);
       }
     } catch {
       espera.remove();

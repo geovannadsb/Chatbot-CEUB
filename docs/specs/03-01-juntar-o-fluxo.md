@@ -54,3 +54,9 @@ Decisão da Lanna (2026-12-03): a **Groq escreve** a resposta das perguntas pess
 2. Abra http://localhost:8000, espere ~30 s e pergunte "quantas faltas tenho em <disciplina>?" e "quem é o professor de <disciplina>?". Deve vir a resposta com os números da tela.
 3. Pergunte "quantas faltas minha colega tem?": deve recusar.
 
+### Desconectar e pedir login (D-013, opção A)
+- Extensão 0.6: ao perder o cookie (Sair ou navegador fechado) chama `POST /desconectar`; o servidor esquece a sessão.
+- Sem sessão (ou sessão expirada), a pergunta pessoal volta com `acao: "entrar"`: a tela mostra o botão "Abrir o Espaço Aluno" e, quando a extensão entrega a sessão, escreve "Conectado ao Espaço Aluno. Pode repetir a sua pergunta." (consulta `/api/saude` a cada 2 s, por até 3 minutos).
+- O receptor recusa subir se a porta 8765 já estiver em uso (antes, no Windows, dois servidores podiam dividir a porta sem aviso).
+- Como testar: recarregue a extensão no Edge (agora 0.6), suba o servidor, pergunte faltas (funciona), clique em "Sair" no Espaço Aluno, pergunte de novo: deve pedir o login com o botão; entre e a tela avisa que conectou.
+
