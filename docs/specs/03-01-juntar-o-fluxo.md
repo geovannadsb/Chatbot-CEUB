@@ -1,6 +1,6 @@
 # Juntar o fluxo
 
-**Fase:** 3 · Juntar, medir e ensaiar · **Frente:** D · Servidor · **Situação:** em andamento (rotas geral e fora do escopo ligadas; falta a rota pessoal, que espera 01-01 e 02-04)
+**Fase:** 3 · Juntar, medir e ensaiar · **Frente:** D · Servidor · **Situação:** conferida em 2026-12-07 por Geovanna, falta revisão do grupo (limitações no "Como testar", item 7)
 
 ## O que faz
 
@@ -14,13 +14,13 @@ Liga todas as peças no servidor: o aluno faz login, o classificador decide o ti
 
 ## Pronta quando
 
-- [ ] As três rotas funcionam: geral com fonte, pessoal com o Espaço Aluno e fora do escopo sem chamar a Groq.
-- [ ] Quando a busca não acha trecho parecido o bastante, a resposta diz que não tem conteúdo suficiente e, quando possível, onde procurar (FR-11).
-- [ ] A resposta geral mostra o documento de origem (FR-12), e todas mostram o aviso de que é uma inteligência artificial e o lembrete de conferir no Espaço Aluno ou na secretaria.
-- [ ] Sessão expirada avisa e pede novo login (FR-13).
-- [ ] Ao sair, a senha, a sessão e os campos lidos deixam de existir no servidor; nada foi para disco nem para log.
-- [ ] À Groq vão só a pergunta e os trechos ou campos necessários: conferido olhando o que é enviado (D-007).
-- [ ] Tudo roda com um comando só, no computador da demonstração (sem Docker na v1, D-008).
+- [x] As três rotas funcionam: geral com fonte, pessoal com o Espaço Aluno e fora do escopo sem chamar a Groq.
+- [x] Quando a busca não acha trecho parecido o bastante, a resposta diz que não tem conteúdo suficiente e, quando possível, onde procurar (FR-11).
+- [x] A resposta geral mostra o documento de origem (FR-12), e todas mostram o aviso de que é uma inteligência artificial e o lembrete de conferir no Espaço Aluno ou na secretaria.
+- [x] Sessão expirada avisa e pede novo login (FR-13).
+- [x] Ao sair, a senha, a sessão e os campos lidos deixam de existir no servidor; nada foi para disco nem para log.
+- [x] À Groq vão só a pergunta e os trechos ou campos necessários: conferido olhando o que é enviado (D-007).
+- [x] Tudo roda com um comando só, no computador da demonstração (sem Docker na v1, D-008).
 
 ## Vem de
 
@@ -28,7 +28,63 @@ FR-01, FR-02, FR-10 a FR-13, NFR-02 a NFR-06, NFR-10, D-002, D-003, D-005 e D-00
 
 ## Como testar
 
-A escrever na entrega.
+Roteiro conferido em 2026-12-07, em um computador Windows com Git Bash e VS Code, Python 3.12. Redigido com apoio de IA (Claude) e conferido na prática por Geovanna.
+
+### 1. Preparar o ambiente (uma vez)
+
+Na raiz do projeto:
+
+1. `py -3.12 -m venv .venv` e depois `source .venv/Scripts/activate` (no PowerShell: `.venv\Scripts\Activate.ps1`). O Python 3.14 não é recomendado: as bibliotecas de IA podem não ter versão para ele.
+2. `pip install -r servidor/requirements.txt -r documentos/requirements.txt -r classificador/requirements.txt beautifulsoup4 scikit-learn joblib`. O `beautifulsoup4` e o `scikit-learn` não estão listados em nenhum arquivo de requisitos, mas o leitor do Espaço Aluno e o classificador usam (pendência para o grupo).
+3. Chave da Groq, guardada fora do projeto: `setx GROQ_API_KEY "sua-chave"` (a chave nunca vai para arquivo do projeto, NFR-05).
+4. Modelo de busca e índice: `python documentos/busca.py --baixar` e `python documentos/busca.py --construir`. Sem a pasta `models/e5-small-ajustado/` (fora do Git), o aviso "usando o modelo pronto" aparece e a busca usa o modelo básico.
+5. Classificador: `python classificador/comparar.py --so "BERTimbau + regressão"` (cerca de 10 minutos, baixa cerca de 420 MB). Esperado: acerto de 95% no teste congelado e 100% de fora do escopo reconhecido.
+
+### 2. Subir (um comando só)
+
+`uvicorn servidor.app:app --port 8000` e abrir http://localhost:8000. O mesmo comando liga o servidor, o classificador, a busca e o receptor da extensão (porta 8765, só neste computador).
+
+Conferência: http://localhost:8000/api/saude deve mostrar `"chave_groq": true`.
+
+### 3. Perguntas sem conta
+
+- Geral: "Qual o prazo para pedir revisão de menção?" Esperado: resposta com os trechos usados, documento e página, e o aviso de que é uma inteligência artificial.
+- Fora do escopo: "Qual a receita de bolo de cenoura?" Esperado: recusa fixa, sem chamar a Groq (menos de 1 s).
+- Pessoal sem conexão: "Quantas faltas eu tenho?" Esperado: pede para entrar no Espaço Aluno, com o botão.
+
+### 4. Com a conta real do Espaço Aluno
+
+1. Em `edge://extensions` (ou `chrome://extensions`), ligar o Modo do desenvolvedor e carregar a pasta `espaco_aluno/extensao`.
+2. No chatbot, clicar em "Abrir o Espaço Aluno", entrar no site real e deixar a aba aberta. O ícone da extensão mostra ✓ e `/api/saude` passa a mostrar `"espaco_aluno": true`.
+3. Perguntar "Quantas faltas eu tenho em cada matéria?", "Quem são os meus professores?" e "Estou perto de reprovar por faltas?". Conferir cada resposta com a tela do Espaço Aluno.
+4. Desconectar: clicar em "Desconectar" na tela do chatbot e perguntar de novo. Esperado: o chatbot pede para conectar outra vez.
+
+### 5. Testes automáticos (sem rede e sem conta)
+
+- `python -m unittest discover -s servidor/testes -v`
+- `python -m unittest discover -s espaco_aluno/testes -v`
+
+Esperado: `OK` no final de cada um.
+
+### 6. Registro da conferência de 2026-12-07
+
+Sem dados pessoais (NFR-10).
+
+- Geral, fora do escopo e pessoal (faltas e professor): funcionaram com conta real. Respostas que usam a Groq levaram de 8 a 13 segundos; as respostas fixas, menos de 1 segundo.
+- Citações da resposta geral conferidas no texto dos trechos: as três existem.
+- Código conferido: à Groq vão só a pergunta e os campos de D-007; a sessão fica só na memória; não há gravação em arquivo nem registro da sessão ou dos dados lidos.
+- O botão "Desconectar" esquece a sessão e recusa a mesma sessão até pedir para entrar de novo.
+- Testes automáticos: 16 do servidor e 27 do leitor, todos `OK`.
+
+### 7. Limitações vistas neste teste
+
+- Clicar em "Sair" no próprio Espaço Aluno nem sempre desconectou o chatbot (reproduzido no teste; causa não investigada, pode ter relação com a senha salva no navegador). O Espaço Aluno continua aceitando a sessão antiga depois do "Sair". Use o botão "Desconectar" da tela, ou pare o servidor.
+- "Quantas faltas eu tenho?" não devolve um total: o servidor passa só a lista por disciplina e a Groq não soma. "Em cada matéria" funciona.
+- A resposta sobre prazos pode dizer "8 dias" sem lembrar que a Portaria 08/2017 conta em dias úteis (segunda a sábado).
+- O modelo de busca ajustado fica fora do Git; sem ele a busca cai no modelo básico, que acerta menos.
+
+
+---
 
 **Situação em 2026-12-03:** `servidor/fluxo.py` liga classificador, busca e Groq; `servidor/app.py` e a tela usam o fluxo.
 
